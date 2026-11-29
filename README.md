@@ -6,6 +6,7 @@
 | --- | --- |
 | 在 Toonflow 2.0.11 让分镜图动起来 | 下载 [Seedance 2.5 适配文件 1.2.0](https://github.com/xiaodilj-dev/qianliu-video-workflows/releases/download/toonflow-v1.2.0/qianliuSeedance.ts)，在媒体模型设置里导入。接一张图指定首帧，接两张图指定首尾帧。Flash 最高 720p，1080p 选标准版。[安装与升级](https://github.com/HBAI-Ltd/Toonflow-app/discussions/425) |
 | 在 ComfyUI 试一条文字分镜 | 下载[示例工作流](https://github.com/xiaodilj-dev/qianliu-video-workflows/blob/a367a138d1baaafcea43ceb3f8e55203696e3aa8/comfyui/seedance-first-shot.json)，依照[节点安装说明](https://github.com/Comfy-Org/ComfyUI/discussions/18017)配置依赖，在自己的环境中运行。保存任务回执再查询进度。 |
+| 用 AI Story 试画一格文字分镜 | [配置 Seedream 5.5 并核对单张费用](#ai-story-试一张分镜)。用同一张底图确定构图，再决定是否生成整批。 |
 | 在 n8n 给 MiniMax H3 镜头做预算 | [下载预算工作流](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/shot-budget.json)。本机试算可直接运行，下面有预算超额与实际扣费的核对示例。 |
 | 已经试过两条线路，准备选一家做下一批 | [下载视频试片对账表（Excel）](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/6dcfbb3a87c44c9e982aaaabe3bd04c67813f955/shot-trial-comparison.xlsx)。填入各自的净扣费、生成秒数和最终采用秒数，就能算出每秒成片成本。表里是虚构样例，可在本机替换。 |
 | 先看美术软件能否接收分层 PSD | [下载三层 PSD 校验包](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/5f5d1417c35ff234d0c0eb723c3a8c2942bbd636/qianliu-layer-check.zip)，解压打开 `layer-check.psd`。隐藏标题、移动标靶，与包内参考图对照。只读旧式名称的合成工具可用 Layer 01、02、03 分别定位底图、标靶和标题。图形为程序绘制的测试素材。要用自己的海报试拆并核对费用，见[单张试用指南](https://www.plusapi.cn/news/focus/262)。 |
@@ -13,6 +14,14 @@
 千流 API 维护这些文件。下载和本地预算试算免费。发送生成请求会使用自己账户的额度，参考图随请求提交。已有实际制作计划的团队可按[模型、分辨率、秒数和预计月用量核价](https://www.plusapi.cn/#team-quote)。
 
 For Seedance 2.5, choose the Toonflow provider for storyboard images or the ComfyUI workflow for a text prompt. Both need a funded Qianliu account for a live render. The n8n budget example below runs offline.
+
+## AI Story 试一张分镜
+
+1. 在自己管理的 AI Story 实例打开模型配置，选「内置厂商导入 → New API 网关 → 文生图」。API 地址填完整的 `https://www.plusapi.cn/v1/images/generations`，API Key 填自己的 `doubao-image-2` 分组令牌。点击「拉取模型列表」，选 `doubao-seedream-5-5-261028`。
+2. 先选一格文字分镜，只出一张。例如设为 1080×1920，提示词写「雨后的空站台，远端一盏暖灯，竖版，无文字」，参考图留空。生成会计费。客户端缺省尺寸可能为 1024×1024，提交前核对这次任务的宽高。
+3. 保存返回的底图，在千流使用日志核对型号及扣费。11 月 29 日的公开价下，一张无参考图、实际输出 1080×1920 的分镜预计 **0.0221 美元额度**。12 格分镜各出一张，另重做两张，同规格共计 14 张，预算为 **0.3094 美元额度**。
+
+设置和字段已与 [AI Story 厂商配置](https://github.com/xhongc/ai_story/blob/eecfb90b6ed93ace5b1e122c606a2cb45a4e1e16/backend/apps/models/vendor_catalog.py)及[文生图执行器](https://github.com/xhongc/ai_story/blob/eecfb90b6ed93ace5b1e122c606a2cb45a4e1e16/backend/core/ai_client/executors/openai_images_generation_executor.py)核对，尚未在该客户端完成付费实测。[查看当前分组价](https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028) · [单张请求和账单示例](https://www.plusapi.cn/news/focus/262)
 
 ## 在 n8n 中核对一张分镜表的生成预算
 
