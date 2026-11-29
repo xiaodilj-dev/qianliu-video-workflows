@@ -4,6 +4,7 @@
 
 | 手头的任务 | 文件和用法 |
 | --- | --- |
+| 用同一张图验收 Veo 3.1 Fast 的动作和声音 | 在 Postman 里导入[单镜头集合](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json)，把[示例首帧](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png)选为第二条请求的 `input_reference`。画面应只有一次落球，听敲击声是否和触点同步。[八秒试拍与费用](https://www.plusapi.cn/news/focus/305) |
 | 在 Toonflow 2.0.11 让分镜图动起来 | 下载 [Seedance 2.5 适配文件 1.2.0](https://github.com/xiaodilj-dev/qianliu-video-workflows/releases/download/toonflow-v1.2.0/qianliuSeedance.ts)，在媒体模型设置里导入。接一张图指定首帧，接两张图指定首尾帧。Flash 最高 720p，1080p 选标准版。[安装与升级](https://github.com/HBAI-Ltd/Toonflow-app/discussions/425) |
 | 在 ComfyUI 试一条文字分镜 | 下载[示例工作流](https://github.com/xiaodilj-dev/qianliu-video-workflows/blob/a367a138d1baaafcea43ceb3f8e55203696e3aa8/comfyui/seedance-first-shot.json)，依照[节点安装说明](https://github.com/Comfy-Org/ComfyUI/discussions/18017)配置依赖，在自己的环境中运行。保存任务回执再查询进度。 |
 | 用 AI Story 试画一格文字分镜 | [配置 Seedream 5.5 并核对单张费用](#ai-story-试一张分镜)。用同一张底图确定构图，再决定是否生成整批。 |
@@ -13,6 +14,8 @@
 | 先看美术软件能否接收分层 PSD | [下载三层 PSD 校验包](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/5f5d1417c35ff234d0c0eb723c3a8c2942bbd636/qianliu-layer-check.zip)，解压打开 `layer-check.psd`。隐藏标题、移动标靶，与包内参考图对照。只读旧式名称的合成工具可用 Layer 01、02、03 分别定位底图、标靶和标题。图形为程序绘制的测试素材。要用自己的海报试拆并核对费用，见[单张试用指南](https://www.plusapi.cn/news/focus/262)。 |
 
 千流 API 维护这些文件。下载和本地预算试算免费。发送生成请求会使用自己账户的额度，参考图随请求提交。已有实际制作计划的团队可按[模型、分辨率、秒数和预计月用量核价](https://www.plusapi.cn/#team-quote)。
+
+**Try one Veo shot.** In Postman, import the [collection JSON](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json) and save your own Discounted-Gemini-2 token in the local Vault as `qianliu-veo-key`. Attach the [sample PNG](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png) to request 2. Sending that request starts a paid eight-second Fast render (0.1075 USD in account credits at the November 29 rate). Use request 3 with the returned ID to check the same shot.
 
 For Seedance 2.5, choose the Toonflow provider for storyboard images or the ComfyUI workflow for a text prompt. Both need a funded Qianliu account for a live render. The n8n budget example below runs offline.
 
