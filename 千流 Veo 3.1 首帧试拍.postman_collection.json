@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Veo 3.1 首帧试拍 · Qianliu API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "把本机的一张分镜图做成 8 秒候选镜头。使用 Postman 桌面版，先点 Fork，在自己的工作区运行。素材请用自己有权提交的图片。\n\n1. 在千流创建 Discounted-Gemini-2 分组令牌，在 Postman Local Vault 中以 `qianliu-veo-key` 保存，仅允许 `www.plusapi.cn`。第一条请求可查看令牌能用的模型。\n2. 第二条请求的 Body → form-data → input_reference 选择本机 PNG 文件。其余字段已按 8 秒横屏快速版填写。手动发送这一条会创建新任务并产生费用，不要对整套请求点 Run Collection。\n3. 从回执复制顶层 id，填入第三条请求的 Params → Path Variables。只重复查询原 id；若提交中断且未拿到 id，先核对控制台任务记录。\n\n11 月 28 日展示价为快速版每次 0.1075 额度美元、高质量版每次 0.1434。12 次快速版加 3 次高质量版的预算为 1.7202 额度美元，实际按账单核对。\n\n[查看现价](https://www.plusapi.cn/pricing?keyword=veo) · [核算每条采用镜头的成本](https://www.plusapi.cn/news/focus/305) · [注册千流](https://www.plusapi.cn/register?channel=c_o20upjnx) · [团队用量咨询](https://www.plusapi.cn/customersupport)\n\nFor a first-frame video trial, select a local image in request 2. Sending it creates a billable job. Copy the returned id into request 3 to check that same job.\n\nSample frame / 试拍首帧 (1280 × 720 PNG)\nhttps://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png\n\nSelect the downloaded PNG as input_reference in request 2. The preset prompt asks the blue ball to hit the block once with an audible tap. 用自己的分镜时，请在发送前把 prompt 换成相符的动作和声音要求。"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{vault:qianliu-veo-key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "查看当前令牌可用的模型",
+      "request": {
+        "method": "GET",
+        "url": "https://www.plusapi.cn/v1/models",
+        "description": "在返回的模型列表中查找 veo_3_1-fast。若看不到，先核对令牌分组；本步不提交视频生成任务。"
+      }
+    },
+    {
+      "name": "用一张首帧创建 8 秒横屏镜头（付费）",
+      "request": {
+        "method": "POST",
+        "url": "https://www.plusapi.cn/v1/videos",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "input_reference",
+              "type": "file",
+              "src": [],
+              "description": "从本机选择一张有权使用的首帧 PNG 文件。无需将文件上传到 Postman 工作区。发送此请求时图片会传至千流。"
+            },
+            {
+              "key": "model",
+              "value": "veo_3_1-fast",
+              "type": "text"
+            },
+            {
+              "key": "seconds",
+              "value": "8",
+              "type": "text"
+            },
+            {
+              "key": "size",
+              "value": "16x9",
+              "type": "text"
+            },
+            {
+              "key": "prompt",
+              "value": "Locked camera for eight seconds. The blue ball drops straight down onto the orange block once and stays there. Make one short tap sound at first contact. Keep the block and four corner marks still. No music or speech.",
+              "type": "text"
+            }
+          ]
+        },
+        "description": "默认提示词对应蓝球碰木块，在 Body → form-data → input_reference 选择本机 PNG。使用自己的分镜时，请同时改写 prompt，使动作与首帧相符。\n\nDownload the sample frame (1280 × 720 PNG)\nhttps://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png\n\nSend request 2 once when ready to pay. The default prompt asks for one tap when the ball strikes the block. Select the sample PNG as input_reference, keep seconds at 8, and use veo_3_1-fast for Fast or veo_3_1 for Standard. Save the returned id and poll it in request 3. Compare first contact with the tap in the downloaded clip, then check the actual charge in your account."
+      }
+    },
+    {
+      "name": "按原任务 ID 查询状态与结果",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://www.plusapi.cn/v1/videos/:id",
+          "protocol": "https",
+          "host": [
+            "www",
+            "plusapi",
+            "cn"
+          ],
+          "path": [
+            "v1",
+            "videos",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "",
+              "description": "粘贴创建响应的顶层 id，并使用同一令牌。"
+            }
+          ]
+        },
+        "description": "在 Params 填入原任务 id。若仍在队列中，稍后只重新发送这条查询。任务结束后，查看返回的状态、成片或错误详情；下载也可参照[同一任务的内容接口](https://docs.plusapi.cn/reference/sora/v1/videos/%7Bid%7D/content?leaf=370109886)。按实际入账金额和最终剪入的镜头数核算单条成本。"
+      }
+    }
+  ]
+}
