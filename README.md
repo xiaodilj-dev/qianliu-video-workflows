@@ -9,6 +9,7 @@
 | 用 AI Story 试画一格文字分镜 | [配置 Seedream 5.5 并核对单张费用](#ai-story-试一张分镜)。用同一张底图确定构图，再决定是否生成整批。 |
 | 在 n8n 给 MiniMax H3 镜头做预算 | [下载预算工作流](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/shot-budget.json)。本机试算可直接运行，下面有预算超额与实际扣费的核对示例。 |
 | 已经试过两条线路，准备选一家做下一批 | [下载视频试片对账表（Excel）](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/6dcfbb3a87c44c9e982aaaabe3bd04c67813f955/shot-trial-comparison.xlsx)。填入各自的净扣费、生成秒数和最终采用秒数，就能算出每秒成片成本。表里是虚构样例，可在本机替换。 |
+| 在 Photoshop 改一张方形分镜的背景 | [复制 WebHelper 的 Seedream 5.5 配置](#photoshop-方形选区改图)，选区作为单张参考图提交，出图后与原稿比较。 |
 | 先看美术软件能否接收分层 PSD | [下载三层 PSD 校验包](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/5f5d1417c35ff234d0c0eb723c3a8c2942bbd636/qianliu-layer-check.zip)，解压打开 `layer-check.psd`。隐藏标题、移动标靶，与包内参考图对照。只读旧式名称的合成工具可用 Layer 01、02、03 分别定位底图、标靶和标题。图形为程序绘制的测试素材。要用自己的海报试拆并核对费用，见[单张试用指南](https://www.plusapi.cn/news/focus/262)。 |
 
 千流 API 维护这些文件。下载和本地预算试算免费。发送生成请求会使用自己账户的额度，参考图随请求提交。已有实际制作计划的团队可按[模型、分辨率、秒数和预计月用量核价](https://www.plusapi.cn/#team-quote)。
@@ -22,6 +23,76 @@ For Seedance 2.5, choose the Toonflow provider for storyboard images or the Comf
 3. 保存返回的底图，在千流使用日志核对型号及扣费。11 月 29 日的公开价下，一张无参考图、实际输出 1080×1920 的分镜预计 **0.0221 美元额度**。12 格分镜各出一张，另重做两张，同规格共计 14 张，预算为 **0.3094 美元额度**。
 
 设置和字段已与 [AI Story 厂商配置](https://github.com/xhongc/ai_story/blob/eecfb90b6ed93ace5b1e122c606a2cb45a4e1e16/backend/apps/models/vendor_catalog.py)及[文生图执行器](https://github.com/xhongc/ai_story/blob/eecfb90b6ed93ace5b1e122c606a2cb45a4e1e16/backend/core/ai_client/executors/openai_images_generation_executor.py)核对，尚未在该客户端完成付费实测。[查看当前分组价](https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028) · [单张请求和账单示例](https://www.plusapi.cn/news/focus/262)
+
+## Photoshop 方形选区改图
+
+美术已有一张方形分镜，想保留主体、只换背景色时，可以把这块选区作为一张参考图送给 Seedream 5.5。此配置适用于 FromPS / ToPS 的 WebHelper 图生图模式。提交时，选区像素和提示词会发送到千流，再交给上游模型处理。
+
+1. 从 PhotoshopHelper 显示的设置目录打开 `providers.user.json`，将下方整个对象追加到原有 `providers` 数组，保留其他条目。把自己的 `doubao-image-2` 分组令牌设为 Helper 本机环境变量 `QIANLIU_API_KEY`，重启 Helper。模型列表会隐藏缺少令牌的配置。
+2. 用自己有权处理的素材画一个方形选区，发给 WebHelper，选「千流 Seedream 5.5 · 方形选区改图」。数量设为 **1**。试样提示词可写「只把背景改成蓝灰色，保留主体轮廓、朝向和原有文字」。这个配置整块重绘方形选区，输出为 2048×2048。
+3. 检查主体边缘和文字是否保留，再决定是否贴回原稿。11 月 29 日分组价下，一张输入加一张 2048×2048 输出预计用 **0.04754 美元额度**（0.00884 + 0.03870）。点击再次生成或把数量调高会增加生成请求。实际扣费以千流使用日志为准。
+
+<details>
+<summary>复制 WebHelper 的供方配置（JSON 对象）</summary>
+
+```json
+{
+  "id": "qianliu_seedream55_square_edit",
+  "name": "千流 Seedream 5.5 · 方形选区改图",
+  "generation_modes": [
+    "i2i"
+  ],
+  "tags": {
+    "provider": "qianliu",
+    "family": "seedream"
+  },
+  "image_format": "data_uri",
+  "mask_handling": {
+    "supported": false,
+    "required": false
+  },
+  "max_reference_images": 1,
+  "supports_negative_prompt": false,
+  "english_only": false,
+  "allowed_aspect_ratios": [
+    "1:1"
+  ],
+  "parameters": [],
+  "request_config": {
+    "endpoint_url": "https://www.plusapi.cn/v1/images/generations",
+    "method": "POST",
+    "single_image_per_request": true,
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer {{env:QIANLIU_API_KEY}}"
+    },
+    "body_template": {
+      "model": "doubao-seedream-5-5-261028",
+      "prompt": "{{prompt}}",
+      "image": "{{source_image}}",
+      "size": "2048x2048",
+      "response_format": "url"
+    }
+  },
+  "response_config": {
+    "$ref": "sync",
+    "params": {
+      "format": "url",
+      "extract": [
+        {
+          "path": "data",
+          "mode": "array",
+          "item_path": "url"
+        }
+      ]
+    }
+  }
+}
+```
+
+</details>
+
+已按插件配置规范与千流接口核对字段，并用虚构数据检查请求和返回路径。实际付费图像质量需用自己的素材评估。[插件配置规范](https://github.com/dgl-10/PhotoshopPlugin/blob/main/PhotoshopHelper/Providers_Configuration_Guide.md) · [千流图片接口](https://docs.plusapi.cn/reference/v1/images/generations?leaf=g%3A328094105) · [当前分组价](https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028)
 
 ## 在 n8n 中核对一张分镜表的生成预算
 
