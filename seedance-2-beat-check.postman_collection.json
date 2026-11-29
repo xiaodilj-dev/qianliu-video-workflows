@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "Seedance 2.0 | Two cuts on an audio cue",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Check whether the edit follows two cues in a five-second shot. The original mono track has a high tap at 1.00 s and a low tap at 3.00 s. The camera should cut closer on the high tap and back to wide on the low tap. [Listen to the cue](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/beat-cues-1s-3s-8dc8e2e7d5.mp3) · [View the reference still](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png)\n\nIn Postman Desktop, store your own funded Qianliu Seedance-2 group token in Local Vault under `qianliu-seedance-key` and allow the domain `www.plusapi.cn`. Opening the collection is free. Sending request 1 creates one paid generation. Use request 2 to retrieve that same task.\n\nAt the November 29, 2026 Seedance-2 rate for 720p without video input, a receipt of 108,000 video tokens would cost 0.83538 USD in account credits (108,000 × 7.735 / 1,000,000). Use the returned token count and your usage log to check the charge. [Current group rate](https://www.plusapi.cn/pricing?keyword=doubao-seedance-2-0-260128)\n\nThe request pairs one reference still with one reference audio file. To try your own shot, use URLs to media you may share with Qianliu and its upstream model provider. The gateway must be able to fetch them. The sample inputs and request structure were checked offline. Output quality and timing need a paid render. [Gateway task documentation](https://docs.plusapi.cn/reference/seedance/post/api/v3/contents/generations/tasks?leaf=438503106) · [Seedance 2.0 input requirements](https://docs.byteplus.com/en/docs/modelark/seedance-2-0)"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{vault:qianliu-seedance-key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Generate one five-second cue test (paid)",
+      "request": {
+        "method": "POST",
+        "url": "https://www.plusapi.cn/api/v3/contents/generations/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"doubao-seedance-2-0-260128\",\n  \"content\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Use image 1 as the set and audio 1 as the soundtrack. Open on a wide shot of the blue ball and wooden block. At the high tap, cut to a close-up of the ball. At the low tap, cut back to the opening wide shot. Keep the objects still. Use two hard cuts and hold each composition between the taps. No dialogue or music.\"\n    },\n    {\n      \"type\": \"image_url\",\n      \"role\": \"reference_image\",\n      \"image_url\": {\n        \"url\": \"https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png\"\n      }\n    },\n    {\n      \"type\": \"audio_url\",\n      \"role\": \"reference_audio\",\n      \"audio_url\": {\n        \"url\": \"https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/beat-cues-1s-3s-8dc8e2e7d5.mp3\"\n      }\n    }\n  ],\n  \"duration\": 5,\n  \"resolution\": \"720p\",\n  \"ratio\": \"16:9\",\n  \"generate_audio\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Send once. Copy the top-level id from the response. If the response times out, look for the existing task in your account before creating another."
+      }
+    },
+    {
+      "name": "2. Get the same task and check the edit",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://www.plusapi.cn/api/v3/contents/generations/tasks/:id",
+          "protocol": "https",
+          "host": [
+            "www",
+            "plusapi",
+            "cn"
+          ],
+          "path": [
+            "api",
+            "v3",
+            "contents",
+            "generations",
+            "tasks",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "",
+              "description": "Paste the id returned by request 1 in Params → Path Variables."
+            }
+          ]
+        },
+        "description": "Use the same token. When status is succeeded, open content.video_url and compare the returned cut and audio times against the original cue track. At 24 fps the target cut points are frames 24 and 72 counting from zero. For other frame rates, use 1.00 s and 3.00 s in your editor. Record the actual cut times and whether the taps stayed audible. If status is pending or running, send this GET again later. Record any terminal error with its task id. [Task status fields](https://docs.plusapi.cn/reference/volc/api/v3/contents/generations/tasks/%7Bid%7D?leaf=438503236)"
+      }
+    }
+  ]
+}
