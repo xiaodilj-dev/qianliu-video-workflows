@@ -4,6 +4,7 @@
 
 | 手头的任务 | 文件和用法 |
 | --- | --- |
+| 在 Zotero 给后期团队翻译英文剪辑单 | 下载[单页 PDF](./north-pier-edit-notes.pdf)，用三个时间码、48 帧特写和叠化指令核对译文，再按[试译指南](https://www.plusapi.cn/news/focus/327)查这一页的实际扣费。 |
 | 用同一张图验收 Veo 3.1 Fast 的动作和声音 | 在 Postman 里导入[单镜头集合](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json)，把[示例首帧](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png)选为第二条请求的 `input_reference`。画面应只有一次落球，听敲击声是否和触点同步。[八秒试拍与费用](https://www.plusapi.cn/news/focus/305) |
 | 在 Toonflow 2.0.11 让分镜图动起来 | 下载 [Seedance 2.5 适配文件 1.2.0](https://github.com/xiaodilj-dev/qianliu-video-workflows/releases/download/toonflow-v1.2.0/qianliuSeedance.ts)，在媒体模型设置里导入。接一张图指定首帧，接两张图指定首尾帧。Flash 最高 720p，1080p 选标准版。[安装与升级](https://github.com/HBAI-Ltd/Toonflow-app/discussions/425) |
 | 在 ComfyUI 试一条文字分镜 | 下载[示例工作流](https://github.com/xiaodilj-dev/qianliu-video-workflows/blob/a367a138d1baaafcea43ceb3f8e55203696e3aa8/comfyui/seedance-first-shot.json)，依照[节点安装说明](https://github.com/Comfy-Org/ComfyUI/discussions/18017)配置依赖，在自己的环境中运行。保存任务回执再查询进度。 |
