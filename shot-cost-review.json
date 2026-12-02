@@ -1,5 +1,5 @@
 {
-  "name": "Budget MiniMax H3 storyboard shots, reconcile render receipts and export an Excel cost report",
+  "name": "Plan the next MiniMax H3 shoot day from a shot sheet, render receipts and an editor’s decisions",
   "nodes": [
     {
       "id": "aad408b0-b5ec-4e32-ab2d-d23d2327d64c",
@@ -28,12 +28,50 @@
       }
     },
     {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1a326fbf-d76a-4f4b-8652-d9efa2cddf9b",
+              "name": "productionSheet",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "1a326fbf-d76a-4f4b-8652-d9efa2cddf9a",
+      "name": "Paste rows from your spreadsheet",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        435,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const config = $input.first().json;\n  const allowed = new Set(['first','retake','accepted','hold','review']);\n  const header = ['shotId','preset','seconds','maxTakes','decision','taskId','chargedUsd'];\n  const sheet = config.productionSheet ?? '';\n  if (typeof sheet !== 'string') throw new Error('Paste the spreadsheet rows as tab-separated text.');\n  if (!sheet.trim()) {\n    if (!Array.isArray(config.shots)) throw new Error('Supply a shots array or fill productionSheet.');\n    for (const s of config.shots) {\n      if (s?.decision != null && !allowed.has(s.decision)) throw new Error('Unknown editorial decision on ' + s.shotId);\n    }\n    return [{json:config}];\n  }\n  const lines = sheet.replace(/^\\uFEFF/, '').split(/\\r?\\n/).filter(line=>line.trim());\n  if (lines.shift()?.trim() !== header.join('\\t')) throw new Error('Expected tab-separated headers: ' + header.join(', '));\n  const shots = new Map();\n  for (const [index,line] of lines.entries()) {\n    const cells = line.split('\\t').map(cell=>cell.trim());\n    // Spreadsheet copies sometimes omit empty cells at the very end of a row.\n    if (cells.length < 5 || cells.length > header.length) throw new Error('Check the number of columns on row ' + (index+2));\n    const [shotId,preset,secondsText,takesText,decision,taskId='',chargeText=''] = cells;\n    if (!shotId || !/^\\d+$/.test(secondsText) || !/^\\d+$/.test(takesText) || !allowed.has(decision)) throw new Error('Invalid shot, duration, take limit or decision on row ' + (index+2));\n    if (chargeText && (!taskId || !/^\\d+(?:\\.\\d{1,6})?$/.test(chargeText))) throw new Error('A charge requires a task ID and a non-negative USD amount on row ' + (index+2));\n    const spec = {shotId,preset:preset.toUpperCase(),seconds:Number(secondsText),maxTakes:Number(takesText),decision};\n    const existing = shots.get(shotId);\n    if (existing && Object.keys(spec).some(key=>spec[key]!==existing[key])) throw new Error('Conflicting plan entries for ' + shotId);\n    if (!existing) shots.set(shotId,{...spec,receipts:[]});\n    if (taskId) shots.get(shotId).receipts.push({taskId,chargedUsd:chargeText ? Number(chargeText) : null});\n  }\n  return [{json:{...config,shots:[...shots.values()]}}];"
+      },
+      "id": "5afaea2b-d8be-4119-872d-1d0ac8c77fc8",
+      "name": "Read the production sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        665,
+        100
+      ]
+    },
+    {
       "id": "b2343c5f-1056-4f2c-916b-26c269f8b612",
       "name": "Price first takes and retakes",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        440,
+        890,
         100
       ],
       "parameters": {
@@ -47,12 +85,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        670,
+        1120,
         100
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const plan = $input.first().json;\nif (!Array.isArray(plan.shots)) throw new Error((plan.issues || ['Invalid shot list.']).join(' '));\nconst config = $('Enter shot list, rates and cap').first().json;\nconst seen = new Set();\nconst records = [];\nfor (const [i, shot] of plan.shots.entries()) {\n  const receipts = config.shots[i].receipts ?? [];\n  if (!Array.isArray(receipts)) throw new Error(shot.shotId + ': receipts must be an array.');\n  const entry = {shotId:shot.shotId, plannedPreset:shot.preset, plannedSeconds:shot.seconds, maxTakes:shot.maxTakes, shotCeilingUsd:shot.estimatedMaxUsd};\n  if (!receipts.length) {\n    records.push({json:{...entry, taskId:'', status:'no_receipt', note:'No task ID supplied.'}});\n  }\n  for (const receipt of receipts) {\n    const id = receipt?.taskId;\n    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id)) throw new Error(shot.shotId + ': paste the exact task ID as a quoted string.');\n    if (seen.has(id)) throw new Error('Duplicate task ID: ' + id + '. A receipt can belong to only one take.');\n    seen.add(id);\n    const charge = receipt.chargedUsd ?? null;\n    if (charge !== null && (typeof charge !== 'number' || !Number.isFinite(charge) || charge < 0 || !Number.isSafeInteger(Math.round(charge * 1e6)) || Math.abs(Math.round(charge * 1e6) / 1e6 - charge) > 1e-12)) throw new Error(shot.shotId + ': chargedUsd must be null or a non-negative USD ledger amount with up to six decimal places.');\n    records.push({json:{...entry, taskId:id, chargedUsd:charge, receiptsAbovePlan:receipts.length>shot.maxTakes}});\n  }\n}\nreturn records;\n"
+        "jsCode": "const plan = $input.first().json;\nif (!Array.isArray(plan.shots)) throw new Error((plan.issues || ['Invalid shot list.']).join(' '));\nconst config = $('Read the production sheet').first().json;\nconst seen = new Set();\nconst records = [];\nfor (const [i, shot] of plan.shots.entries()) {\n  const receipts = config.shots[i].receipts ?? [];\n  if (!Array.isArray(receipts)) throw new Error(shot.shotId + ': receipts must be an array.');\n  const entry = {shotId:shot.shotId, plannedPreset:shot.preset, plannedSeconds:shot.seconds, maxTakes:shot.maxTakes, shotCeilingUsd:shot.estimatedMaxUsd};\n  if (!receipts.length) {\n    records.push({json:{...entry, taskId:'', status:'no_receipt', note:'No task ID supplied.'}});\n  }\n  for (const receipt of receipts) {\n    const id = receipt?.taskId;\n    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id)) throw new Error(shot.shotId + ': paste the exact task ID as a quoted string.');\n    if (seen.has(id)) throw new Error('Duplicate task ID: ' + id + '. A receipt can belong to only one take.');\n    seen.add(id);\n    const charge = receipt.chargedUsd ?? null;\n    if (charge !== null && (typeof charge !== 'number' || !Number.isFinite(charge) || charge < 0 || !Number.isSafeInteger(Math.round(charge * 1e6)) || Math.abs(Math.round(charge * 1e6) / 1e6 - charge) > 1e-12)) throw new Error(shot.shotId + ': chargedUsd must be null or a non-negative USD ledger amount with up to six decimal places.');\n    records.push({json:{...entry, taskId:id, chargedUsd:charge, receiptsAbovePlan:receipts.length>shot.maxTakes}});\n  }\n}\nreturn records;\n"
       }
     },
     {
@@ -61,7 +99,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        910,
+        1360,
         100
       ],
       "parameters": {
@@ -75,7 +113,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1130,
+        1580,
         260
       ],
       "parameters": {
@@ -109,7 +147,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1380,
+        1830,
         200
       ],
       "parameters": {
@@ -142,12 +180,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1620,
+        2070,
         200
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const original = $('Is a task ID present?').item.json;\nconst response = $json;\nconst row = {...original, status:'lookup_error', actualPreset:'', outputSeconds:null, estimatedUsageUsd:null, note:''};\nconst done = note => ({json:{...row,note}});\nif (response.statusCode !== 200) return done(response.statusCode ? 'HTTP ' + response.statusCode + '. Check the token, task age or service status.' : 'Network error. Run again with the same task ID.');\nconst t = response.body?.task;\nif (!t || typeof t.id !== 'string' || t.id !== original.taskId) return done('Unmatched task ID in the response.');\nrow.status = typeof t.status === 'string' && t.status ? t.status : 'unknown_status';\nif (row.status !== 'succeeded') return done('No completed usage estimate. Check the ledger for any posted charge.');\nif (t.model !== 'MiniMax-H3' || (t.task_type && t.task_type !== 'generation')) return done('Different model or task type. Check this take against its own rate.');\nrow.actualPreset = String(t.resolution || '').toUpperCase();\nconst usage = t.usage;\nif (typeof usage?.output_seconds !== 'number' || !Number.isFinite(usage.output_seconds) || usage.output_seconds <= 0) return done('Receipt has no positive output_seconds. Check usage in the ledger.');\nrow.outputSeconds = usage.output_seconds;\nif (![usage.input_seconds,usage.input_image_count,usage.input_audio_seconds].every(v=>v===0)) return done('Reference inputs are present or unspecified. A text-only estimate would be incomplete.');\nconst rate = $('Enter shot list, rates and cap').first().json.usdPerSecond[row.actualPreset];\nif (!['768P','2K'].includes(row.actualPreset) || typeof rate !== 'number' || !(rate > 0)) return done('No price for the returned resolution.');\nconst micros = Math.round(rate * row.outputSeconds * 1e6);\nif (!Number.isSafeInteger(micros)) return done('Estimate exceeds supported numeric precision.');\nrow.estimatedUsageUsd = micros / 1e6;\nconst notes = [];\nif (row.actualPreset !== row.plannedPreset) notes.push('Resolution differs from plan.');\nif (row.outputSeconds !== row.plannedSeconds) notes.push('Output seconds differ from plan.');\nif (row.receiptsAbovePlan) notes.push('More takes than planned.');\nreturn done(notes.join(' '));\n"
+        "jsCode": "const original = $('Is a task ID present?').item.json;\nconst response = $json;\nconst row = {...original, status:'lookup_error', actualPreset:'', outputSeconds:null, estimatedUsageUsd:null, note:''};\nconst done = note => ({json:{...row,note}});\nif (response.statusCode !== 200) return done(response.statusCode ? 'HTTP ' + response.statusCode + '. Check the token, task age or service status.' : 'Network error. Run again with the same task ID.');\nconst t = response.body?.task;\nif (!t || typeof t.id !== 'string' || t.id !== original.taskId) return done('Unmatched task ID in the response.');\nrow.status = typeof t.status === 'string' && t.status ? t.status : 'unknown_status';\nif (row.status !== 'succeeded') return done('No completed usage estimate. Check the ledger for any posted charge.');\nif (t.model !== 'MiniMax-H3' || (t.task_type && t.task_type !== 'generation')) return done('Different model or task type. Check this take against its own rate.');\nrow.actualPreset = String(t.resolution || '').toUpperCase();\nconst usage = t.usage;\nif (typeof usage?.output_seconds !== 'number' || !Number.isFinite(usage.output_seconds) || usage.output_seconds <= 0) return done('Receipt has no positive output_seconds. Check usage in the ledger.');\nrow.outputSeconds = usage.output_seconds;\nif (![usage.input_seconds,usage.input_image_count,usage.input_audio_seconds].every(v=>v===0)) return done('Reference inputs are present or unspecified. A text-only estimate would be incomplete.');\nconst rate = $('Read the production sheet').first().json.usdPerSecond[row.actualPreset];\nif (!['768P','2K'].includes(row.actualPreset) || typeof rate !== 'number' || !(rate > 0)) return done('No price for the returned resolution.');\nconst micros = Math.round(rate * row.outputSeconds * 1e6);\nif (!Number.isSafeInteger(micros)) return done('Estimate exceeds supported numeric precision.');\nrow.estimatedUsageUsd = micros / 1e6;\nconst notes = [];\nif (row.actualPreset !== row.plannedPreset) notes.push('Resolution differs from plan.');\nif (row.outputSeconds !== row.plannedSeconds) notes.push('Output seconds differ from plan.');\nif (row.receiptsAbovePlan) notes.push('More takes than planned.');\nreturn done(notes.join(' '));\n"
       }
     },
     {
@@ -156,12 +194,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1150,
+        1600,
         -80
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const plan = $('Price first takes and retakes').first().json;\nconst rows = $input.all().map(item=>item.json);\nconst tasks = rows.filter(row=>row.taskId);\nconst sum = (field) => {\n  let total = 0;\n  for (const row of tasks) {\n    if (row[field] == null) continue;\n    total += Math.round(row[field]*1e6);\n    if (!Number.isSafeInteger(total)) throw new Error('Total exceeds supported numeric precision.');\n  }\n  return total/1e6;\n};\nconst summary = {\n  rowType:'project', project:plan.project, planStatus:plan.status,\n  budgetUsd:plan.budgetUsd, plannedMaxUsd:plan.estimatedMaxUsd,\n  plannedFirstPassUsd:plan.firstPassUsd, plannedRetakesUsd:plan.retakeAllowanceUsd,\n  budgetLessPlanUsd:plan.remainingUsd, receiptCount:tasks.length,\n  missingLedgerCharges:tasks.filter(r=>r.chargedUsd==null).length,\n  receiptsWithoutEstimate:tasks.filter(r=>r.estimatedUsageUsd==null).length,\n  recordedChargesSubtotalUsd:sum('chargedUsd'), pricedUsageSubtotalUsd:sum('estimatedUsageUsd'),\n  note:'Subtotals cover known values only. Blank costs are unknown. Compare each receipt with the billing ledger.'\n};\nconst byShot = new Map(plan.shots.map(s=>[s.shotId,[]]));\nfor (const row of rows) byShot.get(row.shotId).push(row);\nconst report = [{json:summary}];\nfor (const s of plan.shots) {\n  const takes = byShot.get(s.shotId);\n  const tracked = takes.filter(r=>r.taskId);\n  report.push({json:{rowType:'shot plan',project:plan.project,shotId:s.shotId,plannedPreset:s.preset,plannedSeconds:s.seconds,maxTakes:s.maxTakes,shotCeilingUsd:s.estimatedMaxUsd,receiptCount:tracked.length,note:!tracked.length?'No task IDs supplied.':tracked.length>s.maxTakes?'More takes than planned.':''}});\n  for (const t of tracked) {\n    const variance = t.chargedUsd!=null && t.estimatedUsageUsd!=null ? (Math.round(t.chargedUsd*1e6)-Math.round(t.estimatedUsageUsd*1e6))/1e6 : null;\n    report.push({json:{rowType:'take',project:plan.project,shotId:s.shotId,taskId:t.taskId,taskStatus:t.status,actualPreset:t.actualPreset??'',outputSeconds:t.outputSeconds??null,estimatedUsageUsd:t.estimatedUsageUsd??null,chargedUsd:t.chargedUsd??null,chargedMinusEstimateUsd:variance,note:t.note??''}});\n  }\n}\nreturn report;\n"
+        "jsCode": "const plan = $('Price first takes and retakes').first().json;\nconst rows = $input.all().map(item=>item.json);\nconst tasks = rows.filter(row=>row.taskId);\nconst sum = (field) => {\n  let total = 0;\n  for (const row of tasks) {\n    if (row[field] == null) continue;\n    total += Math.round(row[field]*1e6);\n    if (!Number.isSafeInteger(total)) throw new Error('Total exceeds supported numeric precision.');\n  }\n  return total/1e6;\n};\nconst summary = {\n  rowType:'project', project:plan.project, planStatus:plan.status,\n  budgetUsd:plan.budgetUsd, plannedMaxUsd:plan.estimatedMaxUsd,\n  plannedFirstPassUsd:plan.firstPassUsd, plannedRetakesUsd:plan.retakeAllowanceUsd,\n  budgetLessPlanUsd:plan.remainingUsd, receiptCount:tasks.length,\n  missingLedgerCharges:tasks.filter(r=>r.chargedUsd==null).length,\n  receiptsWithoutEstimate:tasks.filter(r=>r.estimatedUsageUsd==null).length,\n  recordedChargesSubtotalUsd:sum('chargedUsd'), pricedUsageSubtotalUsd:sum('estimatedUsageUsd'),\n  note:'Subtotals cover known values only. Blank costs are unknown. Compare each receipt with the billing ledger.'\n};\nconst byShot = new Map(plan.shots.map(s=>[s.shotId,[]]));\nfor (const row of rows) byShot.get(row.shotId).push(row);\nconst source = $('Read the production sheet').first().json;\n  const decisions = new Map(source.shots.map(s=>[s.shotId.trim(),s.decision]));\n  const waiting = tasks.filter(t=>t.chargedUsd==null || !['succeeded','failed','canceled','cancelled'].includes(t.status));\n  let available = Math.round(plan.budgetUsd*1e6) - Math.round(summary.recordedChargesSubtotalUsd*1e6);\n  summary.ledgerHeadroomUsd = waiting.length ? null : available/1e6;\n  summary.unsettledTakes = waiting.length;\n  function proposal(s,takes) {\n    const decision = decisions.get(s.shotId) ?? (takes.length ? 'review' : 'first');\n    const one = Math.round(s.firstTakeUsd*1e6);\n    let action;\n    if (decision === 'accepted') action = 'Finished by editor';\n    else if (decision === 'hold' || decision === 'review') action = 'Await editorial decision';\n    else if (takes.length >= s.maxTakes) action = 'Maximum takes reached';\n    else if ((decision === 'first' && takes.length) || (decision === 'retake' && !takes.length)) action = 'Check take history';\n    else if (waiting.length) action = 'Reconcile outstanding receipts';\n    else if (one > available) action = 'Insufficient remaining budget';\n    else {\n      available -= one;\n      return {decision,nextAction:'Propose one ' + (takes.length ? 'retake' : 'first take'),proposedUsd:one/1e6,afterProposalUsd:available/1e6};\n    }\n    return {decision,nextAction:action,proposedUsd:null,afterProposalUsd:waiting.length ? null : available/1e6};\n  }\nconst report = [{json:summary}];\nfor (const s of plan.shots) {\n  const takes = byShot.get(s.shotId);\n  const tracked = takes.filter(r=>r.taskId);\n  report.push({json:{rowType:'shot plan',project:plan.project,shotId:s.shotId,...proposal(s,tracked),plannedPreset:s.preset,plannedSeconds:s.seconds,maxTakes:s.maxTakes,shotCeilingUsd:s.estimatedMaxUsd,receiptCount:tracked.length,note:!tracked.length?'No task IDs supplied.':tracked.length>s.maxTakes?'More takes than planned.':''}});\n  for (const t of tracked) {\n    const variance = t.chargedUsd!=null && t.estimatedUsageUsd!=null ? (Math.round(t.chargedUsd*1e6)-Math.round(t.estimatedUsageUsd*1e6))/1e6 : null;\n    report.push({json:{rowType:'take',project:plan.project,shotId:s.shotId,taskId:t.taskId,taskStatus:t.status,actualPreset:t.actualPreset??'',outputSeconds:t.outputSeconds??null,estimatedUsageUsd:t.estimatedUsageUsd??null,chargedUsd:t.chargedUsd??null,chargedMinusEstimateUsd:variance,note:t.note??''}});\n  }\n}\nreturn report;\n"
       }
     },
     {
@@ -170,7 +208,7 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        1410,
+        1860,
         -80
       ],
       "parameters": {
@@ -196,7 +234,7 @@
         "width": 675,
         "height": 295,
         "color": 5,
-        "content": "## Plan a short video batch\nRun the sample as imported to get an Excel file. The three shots, including budgeted retakes, total $2.6136 against a $3 cap.\n\nIn **Enter shot list, rates and cap**, set your project, rates, cap, shots and maximum takes (including the first). An over-budget plan is flagged in the report. You can still reconcile existing charges. No step creates a render."
+        "content": "## Run the offline sample\nRun the three example shots and download the last node’s XLSX. Planned takes cost up to $2.6136 against a $3 cap. For a production run, set your own cap and USD rates in **Enter shot list, rates and cap**. This workflow looks up existing tasks and proposes the next take on paper. It never starts a paid render."
       }
     },
     {
@@ -205,14 +243,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        600,
+        1050,
         455
       ],
       "parameters": {
         "width": 715,
-        "height": 375,
+        "height": 495,
         "color": 4,
-        "content": "## Reconcile existing paid takes\nFor each shot, replace the empty receipts array with entries such as `[{\"taskId\":\"YOUR_EXISTING_ID\",\"chargedUsd\":null}]`. Copy the full ID as text. Fill chargedUsd only from the matching USD billing entry; enter 0 only for a verified zero charge. Each ID belongs to one take.\n\nOn **Read existing H3 receipt**, select an n8n Bearer Auth credential for the same Qianliu Hailuo-2 token used to create the task. MiniMax documents a seven-day query window. Run again later with the same IDs to refresh pending results. Requests run one at a time."
+        "content": "## Import your production sheet\nCopy these seven columns from your spreadsheet (with the header) into the empty text field in **Paste rows from your spreadsheet**. Keep tabs and newlines from the spreadsheet. A non-empty sheet replaces the sample shots.\n\n`shotId\tpreset\tseconds\tmaxTakes\tdecision\ttaskId\tchargedUsd`\n\nUse one row per prior take. Repeat identical shot settings on subsequent rows; first appearance sets priority. With no takes, leave the last two cells blank. Format task IDs as **text** before entering them in your sheet. A blank charge is unknown. Use 0 only for a verified zero ledger charge. Select a Bearer Auth credential on the receipt lookup node for the Qianliu Hailuo-2 project that created the tasks. Task lookup is limited to seven days."
       }
     },
     {
@@ -221,14 +259,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1140,
-        -465
+        1590,
+        -550
       ],
       "parameters": {
         "width": 665,
-        "height": 290,
+        "height": 385,
         "color": 7,
-        "content": "## Read the workbook\nOpen the last node, select **Binary** and download the XLSX. The project row compares the budget with the planned ceiling. Shot rows show the planned number of takes. Take rows compare an estimate from returned output seconds with your ledger charge. Unknown costs stay blank.\n\nRates in the example are dated 26 Nov 2026, from [Qianliu H3 pricing](https://www.plusapi.cn/pricing?keyword=MiniMax-H3), operated by the author. Replace them with your rates. Estimates cover text-only H3 generation; reference media, other tasks and unverified usage require separate review."
+        "content": "## Decide the next production pass\nSet **first** for a new shot, **retake** after an editor requests another take, **accepted** for a finished shot, or **hold/review** when undecided. Include all project receipts and the net posted USD charge for each. The workbook holds new proposals if a charge is unknown or a task is unsettled.\n\nFor eligible shots it allocates at most one estimated take in sheet order, respecting remaining budget and take limits. Review the shot rows and remaining headroom before placing orders separately. Add any new task IDs before running again. The amount assumes the planned output duration; actual charges can differ.\n\nExample text-only rates are from [the author’s H3 price card](https://www.plusapi.cn/pricing?keyword=MiniMax-H3) on 26 Nov 2026. Check current project rates before use."
       }
     }
   ],
@@ -248,7 +286,7 @@
       "main": [
         [
           {
-            "node": "Price first takes and retakes",
+            "node": "Paste rows from your spreadsheet",
             "type": "main",
             "index": 0
           }
@@ -340,6 +378,28 @@
         [
           {
             "node": "Download the production cost report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the production sheet": {
+      "main": [
+        [
+          {
+            "node": "Price first takes and retakes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste rows from your spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Read the production sheet",
             "type": "main",
             "index": 0
           }
