@@ -137,6 +137,20 @@ For Seedance 2.5, choose the Toonflow provider for storyboard images or the Comf
 
 In n8n, import the [receipt reconciliation workflow](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/shot-cost-review.json) and run the sample to download the Excel budget from the final node’s `Binary` output. To reconcile your own takes, enter each existing task ID as a quoted string under its shot, choose the original token’s Bearer Auth credential, and enter its USD charge from your usage log when available. The workflow checks each listed ID once. It estimates completed text-only takes with sufficient usage data and flags the rest for review.
 
+### 用分镜表安排下一轮 / Plan the next shoot day
+
+在 `Enter shot list, rates and cap` 填入本项目预算和费率。从制片表复制下列七列（含表头），粘贴到 `Paste rows from your spreadsheet` 的文本框。为同一镜头填写多条实拍记录时，每条占一行，重复该镜头的设置。任务编号列先设为文本。
+
+```tsv
+shotId	preset	seconds	maxTakes	decision	taskId	chargedUsd
+S010	768P	5	2	first		
+S020	2K	6	1	hold		
+```
+
+`first` 表示首拍，`retake` 表示剪辑师要求再拍一次，`accepted` 表示镜头验收通过，`hold` 或 `review` 表示等候决定。填全项目已建任务，按账单填写美元实扣。任一任务尚在处理、查询失败或缺少实扣时，工作簿暂停新建议。其余情况下按分镜顺序为每个合格镜头最多预留一次预计费用，超过剩余预算的镜头会标出原因。工作流只读回执，实际下单由制片人决定。
+
+Paste the seven columns above into **Paste rows from your spreadsheet**. The first appearance of each shot sets its priority. Leave both trailing cells empty for new shots. Record every existing take, enter verified charges from the USD ledger, and set the editor’s decision. In the Excel report, **nextAction** explains which shots can be proposed for one more take and **afterProposalUsd** shows what would remain. Add newly created task IDs before planning another pass.
+
 ### Try one paid shot / 试拍一个镜头
 
 也可以在 n8n 内试拍。[下载单镜头工作流](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/single-shot.json)，在空白工作流中选择 **Import from File**。默认的 `preview` 只展示请求和预算。决定生成时，在两个 HTTP 节点选择同一个 **Bearer Auth** 凭据，填入自己的千流 Hailuo-2 令牌。在输入节点将 `action` 改成 `create`，执行一次并保存回执中的 `task_id`。随后将 `action` 改为 `status`，把编号作为字符串填入 `taskId`，保存后用这个模式查询进度。提交超时先查任务记录。每次执行 `create` 都可能产生一笔新的生成费用。
