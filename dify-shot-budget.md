@@ -8,6 +8,10 @@ Import the package from **Plugins → Install Plugin → Local Package File** if
 
 For example, enter 4 requested seconds, 5 planned submissions and 4 expected accepted shots. The output separates requested seconds, the documented delivery duration tier, estimated total credits and estimated cost per accepted shot. At the sample rate of 0.038233 USD-denominated credits per requested second on 4 December 2026, the estimates are 0.152932 per attempt and 0.191165 per accepted shot. Rates can change. The tool reads the public price each time and stops if it cannot verify the expected per-second route.
 
+For an editor planning four 4-second shots, the timeline needs 16 seconds. The documented 5-second delivery tier leaves an estimated 1 second to trim per accepted take. With five submissions, the five-shot estimate divided by those 16 seconds gives 0.047791 credits per planned edit second at the example rate. Confirm actual duration and quality in the media file before cutting.
+
+The plugin is free. Its only runtime network destination is `https://www.plusapi.cn` on port 443. It uses a fixed endpoint for each operation and does not follow redirects, download media, or accept callbacks. Your deployment must allow outbound HTTPS to this host. An existing account balance is only needed to submit a paid job.
+
 ## One paid shot
 
 Create a dedicated token in the **Special-Muse-Video-1** group restricted to **muse-video**. Set an account-side expiry and quota suitable for the test. Configure the token as the plugin's secret credential. Never paste it in a prompt.
