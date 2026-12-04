@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两条制作路线，每秒成片各花多少？ · 千流</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f9;color:#193346;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,42px)}h1,h2,h3,p{margin:0 0 .55rem}h1{font-size:clamp(27px,4vw,42px);line-height:1.18}header{border-bottom:2px solid #17495a;padding-bottom:14px}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}section,aside{background:#fff;border:1px solid #bfced4;border-radius:8px;padding:18px}
+h2{font-size:20px}label{display:block;font-weight:600;margin:9px 0 4px}small,.help{color:#496274}input[type=number],input[type=text]{display:block;width:100%;border:1px solid #8c9faa;border-radius:4px;padding:8px;font:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ad601d;outline-offset:2px}
+button{border:1px solid #658391;border-radius:5px;background:#fff;color:#17495a;font:inherit;padding:6px 12px;cursor:pointer}button+button{margin-left:5px}
+dl{margin:15px 0 4px}dl div{display:flex;gap:8px;align-items:baseline;justify-content:space-between;padding:4px 0;border-bottom:1px solid #d7e1e5}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}.rate{color:#075867;font-size:1.12rem}.err{color:#963a22}.decl{font-size:.9rem}a{color:#126176}
+@media(max-width:680px){.routes{grid-template-columns:1fr}section,aside{padding:14px}}
+@media print{body{background:white}.buttons{display:none}.routes{grid-template-columns:1fr 1fr}section,aside{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><h1>两条制作路线，每秒成片各花多少？</h1>
+<p>拿同一分镜分别试拍。把人民币付款凭证、额度账单和剪辑后真正留下的秒数填在一起，就能比较两条路线。可用于对比 API、积分套餐或企业报价。</p>
+<p class="help">不需要账户或密钥。本工具在浏览器内计算，不保存或提交表单。若合同价格保密，请使用下载的离线版。</p></header>
+<p class="buttons" style="margin-top:15px"><button type="button" id="sample">查看虚构算例</button><button type="button" id="reset">清空表单</button></p>
+<p id="sourceNote" class="help" aria-live="polite">请填自己的账单。未预设任何平台的汇率或折扣。</p>
+<div class="routes" id="routes"></div>
+<aside><h2>可以比较了吗？</h2><label><input id="matched" type="checkbox"> 我已核对型号、分辨率、时长、音轨和验收标准，两边都计入了实际重拍。</label>
+<p id="verdict" aria-live="polite">填完两栏并核对规格后显示差额。</p></aside>
+<details style="margin-top:12px"><summary>怎样取数，哪些钱要单独算？</summary>
+<p>① 从支付机构或合同取人民币实付，扣除现金退款。钱包显示的美元应付金额仍是美元。千流钱包在 2026 年 12 月 4 日的一档预览显示到账 10 额度美元、应付 9.90 美元，单靠这两个数无法求出人民币成本。无需为核价再充值。</p>
+<p>② 单位可以是额度美元，也可以是积分。填这笔付款实际购得且能用于该模型的单位数。如果直接按人民币结算，例如这批试拍共实付 18 元，则前三格都填 18，每单位相当于 1 元。不同折扣的套餐请按实际用到的批次分开核算。一次性免费试用的成本勿外推到后续付费项目。</p>
+<p>③ 本批净扣单位取全部尝试的消耗减已到账的冲正。没有退回的失败单仍计入。采用镜头数和成片秒数按剪辑时间线填写。没有一条可用就填 0，不能把未交付的一批算成零元成片。</p>
+<p>④ 结果按已用单位分摊。买下一整包造成的当期现金支出、到期作废余额、税票、人工剪辑及返工工时需要另算。未获报价的企业折扣请留空。用预测数填写时，结果也是预测。</p></details>
+<p class="decl">千流独立运营此工具。模型费用可在<a href="https://www.plusapi.cn/pricing?keyword=muse">千流公开价卡</a>核对，另有<a href="https://www.plusapi.cn/news/focus/458">一条未剪 Muse 实片及扣费记录</a>供参考。</p>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const defs=[['paid','购入这批额度实际支付（元）'],['pack','这笔付款对应的可用单位'],['used','本批试拍净扣单位（含重拍）'],['shots','实际采用镜头数'],['secs','剪辑后采用的总秒数']];
+for(const key of ['a','b']){
+ const title=key==='a'?'路线 A':'路线 B';
+ const block=document.createElement('section');
+ block.innerHTML='<h2>'+title+'</h2><label>路线名称（选填）<input id="'+key+'-name" type="text" maxlength="45" placeholder="例如：同型号 API 或官方积分套餐"></label>'+
+ defs.map(([field,label])=>'<label for="'+key+'-'+field+'">'+label+'</label><input id="'+key+'-'+field+'" type="number" min="0" step="'+(field==='shots'?'1':'any')+'" inputmode="'+(field==='shots'?'numeric':'decimal')+'">').join('')+
+ '<dl>'+[['unit','每个额度单位'],['total','本批分摊成本'],['shot','每条采用镜头'],['sec','每秒成片']].map(([field,label])=>'<div><dt>'+label+'</dt><dd class="'+(field==='sec'?'rate':'')+'" id="'+key+'-'+field+'">—</dd></div>').join('')+'</dl><p class="err" id="'+key+'-error"></p>';
+ el('routes').appendChild(block);
+}
+const asMoney=n=>'¥'+n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:6});
+function calc(key){
+ const out=(f,v)=>el(key+'-'+f).textContent=v;
+ for(const f of ['unit','total','shot','sec']) out(f,'—');
+ out('error','');
+ const vals={};
+ for(const [f] of defs){
+  const box=el(key+'-'+f);const n=box.valueAsNumber;
+  if(box.validity.badInput || (box.value!==''&&(!Number.isFinite(n)||n<0||n>1e12||(f==='shots'&&!Number.isInteger(n))))){out('error','请检查输入。数值应在 0 到一万亿之间，镜头数须为整数。');return null;}
+  vals[f]=box.value===''?null:n;
+ }
+ const {paid,pack,used,shots,secs}=vals;
+ if(pack===0){out('error','购入的可用单位须大于零。');return null;}
+ if(paid===null||pack===null)return null;
+ const unit=paid/pack;
+ if(!Number.isFinite(unit)){out('error','购入单位太小，无法计算。');return null;}out('unit',asMoney(unit));
+ if(used===null)return null;
+ if(used>pack){out('error','本批净扣超过所填购入单位。请合并同一实付单价的相关购入批次，或按批次分别核算。');return null;}
+ const cost=unit*used;out('total',asMoney(cost));
+ if(shots===null||secs===null)return null;
+ if((shots===0)!==(secs===0)){out('error','采用镜头与采用秒数需同时填零，或同时大于零。');return null;}
+ if(shots===0){out('error','本批没有采用镜头。费用已计入，每条及每秒成本暂不可计算。');return null;}
+ const per=cost/secs, perShot=cost/shots;
+ if(!Number.isFinite(per)||!Number.isFinite(perShot)){out('error','请检查采用镜头数和秒数。');return null;}
+ out('shot',asMoney(perShot));out('sec',asMoney(per));
+ return {per,name:el(key+'-name').value.trim()||('路线 '+key.toUpperCase())};
+}
+function update(){
+ const a=calc('a'),b=calc('b');let line='填完两栏并核对规格后显示差额。';
+ if(a&&b&&el('matched').checked){
+  const delta=Math.abs(a.per-b.per);
+  if(delta<0.0000005)line='在当前显示精度内，两边每秒成片的分摊成本相同。';
+  else{const cheaper=a.per<b.per?a:b;line=cheaper.name+' 的每秒成片分摊成本低 '+asMoney(delta)+'。结论限于所填两批素材。';}
+ }else if(a&&b){line='两栏都已算出成本。规格或验收标准不同，请保留两列结果单独看。';}
+ el('verdict').textContent=line;
+}
+let hasExample=false;
+function clearAll(){hasExample=false;for(const key of ['a','b'])for(const f of ['name',...defs.map(d=>d[0])])el(key+'-'+f).value='';el('matched').checked=false;}
+el('reset').addEventListener('click',()=>{clearAll();el('sourceNote').textContent='已清空。请填自己的账单。';update();});
+el('sample').addEventListener('click',()=>{clearAll();hasExample=true;for(const [key,v] of Object.entries({a:['虚构 A',60,10,1.2,2,8],b:['虚构 B',80,1000,100,2,8]}))['name',...defs.map(d=>d[0])].forEach((f,i)=>el(key+'-'+f).value=v[i]);el('matched').checked=true;el('sourceNote').textContent='以下两栏均为虚构数字，用于演示。A 为 7.20 元 / 8 秒，B 为 8.00 元 / 8 秒。';update();});
+el('routes').addEventListener('input',()=>{el('sourceNote').textContent=hasExample?'当前在修改虚构算例。核对实际账单前请先清空表单。':'当前按所填数据核算。';update();});el('matched').addEventListener('change',update);update();
+</script></body></html>
