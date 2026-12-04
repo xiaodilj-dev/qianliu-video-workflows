@@ -139,6 +139,10 @@ In n8n, import the [receipt reconciliation workflow](https://raw.githubuserconte
 
 ### 用分镜表安排下一轮 / Plan the next shoot day
 
+用四行虚构分镜练习一次预算审批。把 JSON 导入 n8n 后直接运行，无需密钥。1 美元上限能容纳第一和第三个镜头，合计估价 0.702 美元，工作流不会提交渲染。交换前两行再运行一次，看看高优先级的 2K 镜头会给其他镜头留下多少预算。
+
+[Watch the narrated walkthrough (MP4, 1 min 54 sec)](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/8e88e56e4ed4d74ee5210ea381115e74dc843c29/n8n-shot-budget-walkthrough.mp4) · [Download the practice pack (workflow, shot sheet, actual XLSX, video and captions)](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/8e88e56e4ed4d74ee5210ea381115e74dc843c29/n8n-shot-budget-practice.zip). Import the JSON and run the fictional sheet without credentials. Compare your workbook with the supplied output before using your own project rates.
+
 在 `Enter shot list, rates and cap` 填入本项目预算和费率。从制片表复制下列七列（含表头），粘贴到 `Paste rows from your spreadsheet` 的文本框。为同一镜头填写多条实拍记录时，每条占一行，重复该镜头的设置。任务编号列先设为文本。
 
 ```tsv
