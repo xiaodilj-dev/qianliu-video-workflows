@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>短剧镜头预算 · Muse、Seedance 与 MiniMax H3 · 千流 API</title>
+  <meta name="description" content="按 Muse 请求秒数、MiniMax H3 输出秒数计算短剧预算。保留 Seedance 历史账单复核。可离线使用，无需密钥。">
+  <link rel="canonical" href="https://xiaodilj-dev.github.io/qianliu-video-workflows/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xiaodilj-dev.github.io/qianliu-video-workflows/">
+  <meta property="og:title" content="短剧镜头预算 · Muse、Seedance 与 MiniMax H3 · 千流 API">
+  <meta property="og:description" content="估算一批视频镜头和封面的费用，查看重做后每个采用镜头的成本。">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    :root { color-scheme: light; color: #192f42; background: #f4f7f9; font: 100%/1.6 "Barlow", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { margin: 0; }
+    main { width: min(100%, 1040px); margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    header { border-bottom: 2px solid #183b50; padding-bottom: 1.25rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.2; margin: .45rem 0 .55rem; }
+    h2 { font-size: 1.25rem; line-height: 1.4; margin-bottom: .9rem; }
+    a { color: #085d79; text-underline-offset: .2em; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #d88324; outline-offset: 3px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, .85fr); gap: 1.4rem; margin: 1.4rem 0; align-items: start; }
+    .inputs { display: grid; gap: 1rem; }
+    section, aside { border: 1px solid #c9d6de; border-radius: .65rem; padding: clamp(1rem, 2.5vw, 1.5rem); background: white; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1rem; }
+    label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; }
+    input, select, button { font: inherit; }
+    input, select { min-height: 2.75rem; min-width: 0; width: 100%; color: inherit; background-color: white; border: 1px solid #8b9da9; border-radius: .35rem; padding: .45rem .6rem; }
+    select { appearance: none; padding-right: 1.65rem; background-image: linear-gradient(45deg,transparent 50%,#375269 50%),linear-gradient(135deg,#375269 50%,transparent 50%); background-position: calc(100% - 14px) 52%,calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+    input[aria-invalid="true"] { border: 2px solid #a13622; }
+    .note { margin-top: .8rem; font-size: .9rem; color: #435b69; }
+    .estimate { font-size: clamp(1.85rem, 3.2vw, 2.65rem); line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    dl { margin: 1.1rem 0; }
+    dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem; border-bottom: 1px solid #dce4e9; padding: .5rem 0; }
+    dd { margin: 0 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 650; }
+    button { cursor: pointer; padding: .45rem .8rem; border: 1px solid #8b9da9; background: white; color: #183b50; border-radius: .35rem; }
+    .error { color: #943523; }
+    details { border-top: 1px solid #c9d6de; padding: 1rem 0; }
+    details p { margin: .5rem 0; }
+    #enquiry { margin-top: 1rem; padding-bottom: 0; }
+    #enquiryText { white-space: pre-line; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; }
+    summary { cursor: pointer; font-weight: 600; }
+    footer { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .95rem; }
+    noscript { display: block; color: #943523; margin-top: .75rem; }
+    @media(max-width: 720px) { .workspace { grid-template-columns: 1fr; } }
+    @media(max-width: 420px) { .fields { grid-template-columns: 1fr; } }
+    @media print { :root { background: white; } main { width: 100%; padding: 0; } button, footer, #enquiry { display: none; } section, aside { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="https://www.plusapi.cn/">千流 API</a>
+    <h1>短剧生成预算</h1>
+    <p>算一批封面和视频要花多少，以及重做后每个采用镜头的平均视频费用。表单在本机计算。</p>
+  </header>
+  <p class="note">2026 年 12 月 7 日更新。Seedance 历史价格仍可复算，新接入请通过火山方舟官方渠道办理。</p>
+  <noscript>请启用 JavaScript 使用自动计算，或展开下方的计价依据手工估算。</noscript>
+  <div class="workspace">
+    <div class="inputs" id="inputs">
+      <section>
+        <h2>封面费用</h2>
+        <div class="fields">
+          <label>预计计费张数<input id="images" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="20"></label>
+          <label>模型与生成规格<select id="imageSize"><optgroup label="Seedream 5.0 Pro"><option value="1k">Seedream 1K · ≤236 万像素</option><option value="2k" selected>Seedream 2K · 超过 236 万像素</option></optgroup><option value="muse">Muse Image · 单张文生图</option></select></label>
+          <label id="imageReferenceField">每次输入参考图数<input id="references" type="number" min="0" max="100000" step="1" inputmode="numeric" value="1"></label>
+        </div>
+        <p class="note" id="imageNote">按每次生成一张图、每次参考图数量相同估算。已产生扣费的重做也计入张数。仅估视频时，张数填 0。</p>
+      </section>
+      <section>
+        <h2>镜头费用</h2>
+        <div class="fields">
+          <label>模型与输出档<select id="videoTier">
+            <optgroup label="Seedance 2.5 · 历史账单"><option value="flash">Seedance 2.5 Flash · 480p / 720p</option><option value="standard">Seedance 2.5 标准版 · 480p / 720p</option><option value="standard1080">Seedance 2.5 标准版 · 1080p</option><option value="standard4k">Seedance 2.5 标准版 · 4K</option></optgroup>
+            <optgroup label="MiniMax H3 文生视频"><option value="h3_768" selected>MiniMax H3 · 768P</option><option value="h3_2k">MiniMax H3 · 2K</option></optgroup>
+            <optgroup label="MiniMax H3-Z 文生视频 · std"><option value="h3z_480">MiniMax H3-Z · 480p</option><option value="h3z_720">MiniMax H3-Z · 720p</option><option value="h3z_1080">MiniMax H3-Z · 1080p</option></optgroup>
+            <optgroup label="Muse 文生视频"><option value="muse_video">Muse Video · 720p 横屏或竖屏</option></optgroup>
+          </select></label>
+          <label id="referenceField">视频输入<select id="videoInput"><option value="none">无参考视频</option><option value="ref">有参考视频</option></select></label>
+          <label>预计计费任务数<input id="jobs" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="100"></label>
+          <label>预计采用镜头数<input id="accepted" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="80"></label>
+          <label id="basisField">视频用量依据<select id="usageBasis">
+            <option value="480">按 480p 镜头时长估算</option>
+            <option value="720">按 720p 镜头时长估算</option>
+            <option value="1080" disabled hidden>按 1080p 镜头时长估算</option>
+            <option value="receipt">填写样片的计费 token</option>
+          </select></label>
+          <label id="tokenField" hidden>每任务平均计费 token<input id="tokens" type="number" min="1" max="1000000000" step="any" inputmode="decimal" disabled></label>
+          <label id="secondsField" hidden><span id="secondsLabel">每任务平均输出秒数</span><input id="seconds" type="number" min="4" max="15" step="any" inputmode="decimal" value="5" disabled></label>
+        </div>
+        <p class="note" id="seedanceNote"></p>
+        <p class="note" id="h3Note" hidden>H3 按实际输出秒数计费，每条 4–15 秒。这里估算纯文字生成的镜头。使用参考素材或视频再生成时请单独核价。</p>
+        <p class="note" id="h3zNote" hidden>H3-Z 使用 Self-Deployed-1 分组。这里估算 3–15 秒的纯文生视频。使用参考视频时，还需按同档单价另计参考视频时长。</p>
+        <p class="note" id="museNote" hidden>每条填写请求中的整数秒数，范围为 4–30 秒。文档示例请求 4 秒会得到 5 秒成片，预算仍按 4 秒计。不同请求时长可分批试算。</p>
+        <p class="note">每次已计费的重做也算一个任务。仅估封面时，任务数和采用数都填 0。</p>
+      </section>
+    </div>
+    <aside aria-labelledby="totalHeading">
+      <h2 id="totalHeading">预计用量费用</h2>
+      <output aria-live="polite" class="estimate" id="total">—</output>
+      <dl>
+        <div><dt>封面费用</dt><dd id="imagesTotal">—</dd></div>
+        <div><dt>视频费用</dt><dd id="videoTotal">—</dd></div>
+        <div><dt>每个采用镜头的视频费用</dt><dd id="perAccepted">—</dd></div>
+      </dl>
+      <p id="error" class="error" role="status"></p>
+      <button id="print" type="button">打印预算</button>
+      <p class="note" id="priceNote">美元预算按 2026 年 11 月 25 日的千流分组价格估算。实际扣费可在控制台按任务核对。</p>
+      <p><a id="selectedPrice" href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查所选模型现价</a> <span id="signup" hidden>· <a href="https://www.plusapi.cn/register?channel=c_bqt3oikk">注册千流账号</a></span></p>
+      <p id="h3Trial" hidden><a href="#h3-postman">用一个 H3 样片核对预算</a></p>
+      <p id="museTrial" hidden><a href="https://www.plusapi.cn/news/focus/458">用 Muse 试做一张图或一个竖屏镜头</a><span id="museLocalViewer" hidden> · <a href="muse-image-receipt.html">离线查看出图回执</a></span></p>
+      <p id="seedanceTrial" hidden>本档仅供核对历史费用。千流未取得可核验的 Seedance 转售授权，已暂停新试单。<a href="https://www.plusapi.cn/news/focus/238">已有任务如何核账</a> · <a href="https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh">火山方舟官方接入</a></p>
+      <details id="enquiry" hidden>
+        <summary>带上这份预算咨询千流</summary>
+        <p id="enquiryText"></p>
+        <p><a id="enquiryEmail">打开邮件草稿</a>，或复制上面的参数联系<a href="https://www.plusapi.cn/customersupport">千流客服</a>。</p>
+      </details>
+    </aside>
+  </div>
+  <details>
+    <summary>查看计价依据和适用分组</summary>
+    <p>12 月 4 日核对的 Muse Video 分组为 Special-Muse-Video-1，每个请求秒约 0.0382 额度美元。Muse Image 的 Special-Muse-1 分组每次文生图约 0.00574 额度美元。若拍 15 次，每次请求 4 秒，采用其中 12 条，视频共约 2.292 额度美元，每条采用镜头约 0.191。再为每条采用镜头各出一张图，图和视频合计约 2.36088。<a href="?example=muse-shots">试算这组镜头</a> · <a href="https://www.plusapi.cn/pricing?keyword=muse">查看 Muse 现价</a></p>
+    <p>minimax-h3-z 的 Self-Deployed-1 分组按秒计价。11 月 29 日核对的 std 档每秒单价分别为 480p 0.0193 美元、720p 0.0293 美元和 1080p 0.0380 美元。以 720p 为例，15 次各输出 5 秒，预计 2.20 美元额度。若采用 12 个镜头，每个采用镜头约 0.18 美元额度。<a href="?example=h3z-15-shots">试算这组分镜</a>。此处只估纯文字生成；带参考视频或图片时请查对应费用。<a href="https://www.plusapi.cn/pricing?keyword=minimax-h3-z">查看 H3-Z 分组价格</a></p>
+    <p>MiniMax-H3 使用 Hailuo-2 分组。纯文字生成按实际输出秒数计费，768P 每秒 0.078 美元，2K 每秒 0.12675 美元。100 次各 5 秒的 768P 视频共 39 美元。若最终采用 80 个，平均每个采用镜头的视频费用约为 0.49 美元。对比其他模型时请分别填写各自的实际用量和采用数。<a href="?example=h3-100-shots">打开 100 次 H3 任务的算例</a> · <a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 H3 价格表</a></p>
+    <p>图片使用 doubao-image-1 分组的 doubao-seedream-5-0-pro-260628。1K 每张 0.04245306 美元，2K 每张 0.08490612 美元。省略尺寸按 2K 计费。从第 2 张参考图起每张另加 0.002830204 美元。</p>
+    <p>Seedance 2.5 使用 Seedance-2 分组。每百万计费 token 的美元单价依次列出无参考视频和有参考视频两档。Flash（doubao-seedance-2-5-flash-261115）为 7.735 和 4.752。标准版（doubao-seedance-2-5-260628）480p / 720p 为 11.824 和 7.072，1080p 为 12.929 和 7.735。12 月 7 日核对的标准版 4K 两档分别为 5.194 和 3.205 额度美元。不同分辨率的计费 token 数会变化，请分别填入同规格回执。更换视频输入方式时，请同时更新该档任务的平均计费用量。不同档位的批次应分别估算后相加。</p>
+    <p>Seedance 视频费用 = 计费任务数 × 每任务平均计费 token × 所选单价 ÷ 1,000,000。H3 文生视频费用 = 计费任务数 × 平均输出秒数 × 对应分辨率的每秒单价。每个采用镜头的视频费用 = 视频费用 ÷ 采用镜头数。采用数为 0 时，仍显示批次费用。工具用未舍入金额汇总，再显示预算。含 Muse 的预算最多显示五位小数。</p>
+    <p>无参考视频时，预计用量为输出宽 × 高 × 帧率 × 秒数 ÷ 1024。时长估算采用横屏 16:9 或竖屏 9:16、24 帧/秒。其他画幅、帧率或含参考视频的任务，请填写同规格任务回执中的 usage.completion_tokens。含参考视频时还可能触发最低计费用量。<a href="https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh">分辨率和画幅对照</a> · <a href="https://docs.volcengine.com/docs/ark/model-pricing?lang=zh">火山方舟计费说明</a></p>
+  </details>
+  <details>
+    <summary>用 Toonflow 写文字分镜时，怎样接入 Gemini？</summary>
+    <p>先在<a href="https://www.plusapi.cn/pricing?keyword=gemini-4-hydrogen">模型广场</a>比较 <code>gemini-4-hydrogen</code> 的分组和价格。12 月 4 日价卡列有 Anti-Gemini-2 分组。旧版指引使用的 Argon 已在该分组下架。文字分镜单独计费，上方预算只合计封面和视频。</p>
+    <p>选分组前，打开<a href="https://www.plusapi.cn/console">千流控制台</a>的「服务可用性」，找到这个模型，核对旁边的分组标签。也可免登录查看<a href="https://www.plusapi.cn/api/uptime/status">公开监测数据</a>，同一条记录的 <code>status</code> 为 1 表示探针正常，0 表示异常。选价格合适、探针正常的一组，<a href="https://docs.plusapi.cn/tutorials/relay-intro-5459010">创建对应分组的令牌</a>。没有对应记录的分组，当前状态未知。</p>
+    <ol>
+      <li>在可自行配置模型的 Toonflow 版本中，进入「设置 → 文本模型 → 添加供应商」，选择「自定义供应商」。Provider ID 填 <code>qianliu</code>，显示名称填「千流 API」。</li>
+      <li>API 地址填 <code>https://www.plusapi.cn/v1</code>，API 协议选 <code>openai-completions</code>，在 Toonflow 的「API 密钥」栏填入自己的分组令牌。</li>
+      <li>点击「获取模型列表」，确认列表中含有 <code>gemini-4-hydrogen</code>，再点「添加供应商」。如果列表里找不到这个模型，先核对令牌分组。首次试用可在文字分镜任务中选它跑一小段剧本，再到千流控制台核对扣费。</li>
+    </ol>
+    <p>比较两条线路时，可用同一段剧本和相同的输出要求，分开记录每组的请求次数、完整返回次数、等待时间和实际扣费。需要整季排期时，再按团队可接受的失败次数和交付时限选组。</p>
+    <p><a href="https://www.plusapi.cn/register?channel=c_bqt3oikk">注册千流账号</a> · <a href="https://github.com/HBAI-Ltd/Toonflow-app">Toonflow 项目</a></p>
+  </details>
+  <details id="seedance-postman"><summary>Postman 旧示例与任务编号</summary><p>请保留原任务编号、提交时间及实际扣费。超时后先查原任务，避免重复扣费。<a href="https://www.plusapi.cn/news/focus/238">查看已有任务的核对说明</a>。</p></details>
+  <details id="h3-postman">
+    <summary>在 Postman 中试一个 MiniMax-H3 镜头</summary>
+    <p>样例使用文字提示生成 5 秒、768P 的竖屏视频。按 Hailuo-2 分组表价，输出 5 秒的调用费预计为 0.39 美元，可从账户余额扣除。首次充值时，自定义充值框目前从 1 美元额度起填，付款前请核对所选方式显示的应付金额。</p>
+    <p><a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 Hailuo-2 分组现价</a> · <a href="https://www.plusapi.cn/register?channel=c_bqt3oikk">注册千流账号</a></p>
+    <ol>
+      <li>将<a href="qianliu-h3-postman.json" download="qianliu-h3-postman.json">这两个请求导入 Postman 桌面版</a>。在千流控制台创建 <code>Hailuo-2</code> 分组令牌，在 Postman Local Vault 中命名为 <code>qianliu-hailuo-key</code>，允许域名填 <code>www.plusapi.cn</code>。</li>
+      <li>准备生成时手动发送一次「创建一个 5 秒镜头」，这一步会发起付费请求。保存返回的 <code>task_id</code>。如果提交后断网，先检查千流任务记录，以免重复创建。</li>
+      <li>打开第二个请求，在「Params → Path Variables」填入同一编号并发送。成功后从 <code>task.content.url</code> 获取视频。若回执包含 <code>task.usage.output_seconds</code>，可用其中的实际输出秒数与控制台账单对照。</li>
+    </ol>
+    <p>示例字段依据 MiniMax 的 V2 文档。已核对千流的公开模型目录与两个地址的鉴权响应，尚未用付费任务核验出片。<a href="https://platform.minimax.cn/docs/api-reference/video-generation-v2-create">创建任务文档</a> · <a href="https://platform.minimax.cn/docs/api-reference/video-generation-v2-query">查询任务文档</a></p>
+  </details>
+  <details id="toonflow-seedance"><summary>Toonflow 旧项目的 Seedance 任务</summary><p>请保留原任务编号、提交时间及实际扣费。超时后先查原任务，避免重复扣费。<a href="https://www.plusapi.cn/news/focus/238">查看已有任务的核对说明</a>。</p></details>
+  <footer>
+    <a href="https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-0-pro-260628">查图片现价</a>
+    <a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查 H3 视频现价</a>
+    <a href="https://www.plusapi.cn/news/focus/229">核对视频回执</a>
+    <a href="https://www.plusapi.cn/news/focus/224">首次调用与账单核对</a>
+    <a href="https://www.plusapi.cn/customersupport">联系千流客服</a>
+  </footer>
+</main>
+<script>
+  const imagePrices = { "1k": 0.04245306, "2k": 0.08490612 };
+  const seedancePrices = {
+    flash: { none: 7.735, ref: 4.752 },
+    standard: { none: 11.824, ref: 7.072 },
+    standard1080: { none: 12.929, ref: 7.735 }, standard4k: { none: 5.194, ref: 3.205 }
+  };
+  const minimaxPricesPerSecond = {
+    h3_768: 0.078, h3_2k: 0.12675,
+    h3z_480: 0.0193, h3z_720: 0.0293, h3z_1080: 0.0380
+  };
+  const seedancePixels = { 480: 854 * 480, 720: 1280 * 720, 1080: 1920 * 1080 };
+  const usd = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", currencyDisplay: "code" });
+  const museUsd = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", currencyDisplay: "code", minimumFractionDigits: 2, maximumFractionDigits: 5 });
+  const museVideoPerRequestedSecond = 0.0382, museImagePerRequest = 0.00574;
+  const get = (id) => document.getElementById(id);
+  const resultFields = ["total", "imagesTotal", "videoTotal", "perAccepted"];
+  function calculate(values) {
+    const perImage = values.imageSize === "muse" ? museImagePerRequest :
+      imagePrices[values.imageSize] + 0.002830204 * Math.max(values.references - 1, 0);
+    const imagesCost = values.images * perImage;
+    const videoCostPerTask = values.videoTier === "muse_video" ? values.seconds * museVideoPerRequestedSecond :
+      Object.hasOwn(minimaxPricesPerSecond, values.videoTier)
+      ? values.seconds * minimaxPricesPerSecond[values.videoTier]
+      : values.tokens / 1000000 * seedancePrices[values.videoTier][values.videoInput];
+    const videoCost = values.jobs * videoCostPerTask;
+    return {
+      total: imagesCost + videoCost,
+      imagesTotal: imagesCost,
+      videoTotal: videoCost,
+      perAccepted: values.accepted > 0 ? videoCost / values.accepted : null
+    };
+  }
+  function refresh() {
+    const values = {};
+    const tier = get("videoTier").value;
+    const museVideo = tier === "muse_video", museImage = get("imageSize").value === "muse";
+    const bySecond = museVideo || Object.hasOwn(minimaxPricesPerSecond, tier);
+    get("imageReferenceField").hidden = get("references").disabled = museImage;
+    get("imageNote").textContent = museImage
+      ? "按 n=1 的文生图请求次数估算，每次约 0.00574 额度美元。已计费的重做也计入张数。"
+      : "按每次生成一张图、每次参考图数量相同估算。已产生扣费的重做也计入张数。仅估视频时，张数填 0。";
+    const isH3Z = tier.startsWith("h3z_");
+    const basis = get("usageBasis");
+    const fourK = tier === "standard4k";
+    const canEstimate = !fourK && !bySecond && get("videoInput").value === "none";
+    get("basisField").hidden = basis.disabled = !canEstimate;
+    for (const option of basis.options) {
+      const incompatible = option.value !== "receipt" && ((option.value === "1080") !== (tier === "standard1080"));
+      option.hidden = option.disabled = incompatible;
+    }
+    if (canEstimate && basis.selectedOptions[0].disabled) basis.value = tier === "standard1080" ? "1080" : "720";
+    const byDuration = canEstimate && basis.value !== "receipt";
+    const usesTokens = !bySecond && !byDuration;
+    get("tokenField").hidden = get("tokens").disabled = !usesTokens;
+    get("referenceField").hidden = get("videoInput").disabled = bySecond;
+    get("secondsField").hidden = get("seconds").disabled = usesTokens;
+    get("seconds").min = isH3Z ? "3" : "4";
+    get("seconds").max = bySecond && !museVideo ? "15" : "30";
+    get("seconds").step = museVideo ? "1" : "any";
+    get("secondsLabel").textContent = museVideo ? "每个任务请求秒数" : "每任务平均输出秒数";
+    get("seedanceNote").hidden = bySecond;
+    get("h3Note").hidden = !bySecond || isH3Z || museVideo;
+    get("h3zNote").hidden = !isH3Z;
+    get("museNote").hidden = !museVideo;
+    let message = "";
+    for (const input of get("inputs").querySelectorAll("input")) {
+      values[input.id] = input.valueAsNumber;
+      const needsVideo = input.id === "tokens" || input.id === "seconds";
+      const needed = !input.disabled && (!needsVideo || get("jobs").valueAsNumber !== 0)
+        && (input.id !== "references" || get("images").valueAsNumber !== 0);
+      const invalid = needed && (!Number.isFinite(input.valueAsNumber) || !input.validity.valid);
+      if (!needed) values[input.id] = 0;
+      input.setAttribute("aria-invalid", String(invalid));
+      if (invalid && !message) message = "请检查“" + input.labels[0].textContent.trim() + "”的数值。";
+    }
+    if (!message && values.accepted > values.jobs) {
+      message = "采用镜头数不能超过计费任务数。";
+      get("accepted").setAttribute("aria-invalid", "true");
+    }
+    for (const select of get("inputs").querySelectorAll("select")) values[select.id] = select.value;
+    if (byDuration) values.tokens = seedancePixels[basis.value] * 24 * values.seconds / 1024;
+    if (byDuration) {
+      const estimate = values.jobs > 0 && get("seconds").validity.valid && values.seconds >= 4
+        ? `此规格每条预计 ${values.tokens.toLocaleString("zh-CN", {maximumFractionDigits: 1})} token。` : "";
+      get("seedanceNote").textContent = `按 ${basis.value}p、16:9 或 9:16、24 帧/秒估算。${estimate}其他规格可选择填写样片回执。`;
+    } else if (!bySecond) {
+      get("seedanceNote").textContent = fourK ? "4K 用 Seedance-2 同规格样片的 usage.completion_tokens 核价。无参考视频每百万 5.194 额度美元，有参考视频为 3.205。请同时核对输出尺寸和账单。" : get("videoInput").value === "ref"
+        ? "参考视频时长和最低计费用量都会影响费用。请填写同规格任务回执中的 usage.completion_tokens，或使用火山方舟计费说明中的计算器估算用量。"
+        : "请填写同规格样片回执中 usage.completion_tokens 的平均值。";
+    }
+    let model = "doubao-seedance-2-5-260628";
+    if (tier === "flash") model = "doubao-seedance-2-5-flash-261115";
+    if (bySecond) model = museVideo ? "muse-video" : isH3Z ? "minimax-h3-z" : "MiniMax-H3";
+    if (values.jobs === 0 && values.images > 0) model = museImage ? "muse-image" : "doubao-seedream-5-0-pro-260628";
+    get("selectedPrice").href = "https://www.plusapi.cn/pricing?keyword=" + encodeURIComponent(model);
+    get("h3Trial").hidden = !bySecond || isH3Z || museVideo || !values.jobs || Boolean(message);
+    const hasMuse = (museImage && values.images > 0) || (museVideo && values.jobs > 0);
+    get("museTrial").hidden = !hasMuse || Boolean(message);
+    get("museLocalViewer").hidden = !museImage || !values.images || location.protocol !== "file:";
+    const historical = !bySecond && values.jobs !== 0;
+    get("seedanceTrial").hidden = bySecond;
+    get("signup").hidden = historical || Boolean(message) || !(values.jobs || values.images);
+    if (historical) get("selectedPrice").href = "https://www.plusapi.cn/news/focus/229";
+    get("selectedPrice").textContent = historical ? "核对原线路账单" : "查所选模型现价";
+    let priceBasis = "2026 年 11 月 25 日的分组单价";
+    if (isH3Z && values.jobs > 0) {
+      priceBasis = values.images > 0
+        ? "11 月 25 日的封面单价和 11 月 29 日核对的 H3-Z 展示单价"
+        : "2026 年 11 月 29 日核对的 H3-Z 展示单价";
+    }
+    if (hasMuse) {
+      const dates = ["12 月 4 日核对的 Muse 价卡"];
+      if (values.images > 0 && !museImage) dates.push("11 月 25 日的 Seedream 单价");
+      if (values.jobs > 0 && !museVideo) dates.push(isH3Z ? "11 月 29 日的 H3-Z 单价" : "11 月 25 日的视频单价");
+      priceBasis = dates.join("及");
+    }
+    if (fourK && values.jobs > 0) {
+      priceBasis = (values.images > 0 ? (museImage ? "12 月 4 日的 Muse 封面单价及" : "11 月 25 日的 Seedream 单价及") : "") + "12 月 7 日的 Seedance-2 标准版 4K 单价";
+    }
+    const money = hasMuse || fourK ? museUsd : usd;
+    get("priceNote").textContent = `额度美元预算按 ${priceBasis}估算。实际扣费可在控制台按任务核对。`;
+    const result = message ? null : calculate(values);
+    for (const id of resultFields) {
+      get(id).textContent = result && result[id] !== null ? money.format(result[id]) : "—";
+    }
+    get("error").textContent = message;
+    const showEnquiry = !historical && result && (values.images > 0 || values.jobs > 0);
+    get("enquiry").hidden = !showEnquiry;
+    if (!showEnquiry) {
+      get("enquiryEmail").removeAttribute("href");
+      get("enquiryText").textContent = "";
+      return;
+    }
+    const lines = ["想请千流核对以下短剧预算和对应分组的当前价格。"];
+    if (values.images > 0) {
+      lines.push(museImage ? `Muse Image 预计计费 ${values.images} 次，单张文生图，n=1。` :
+        `Seedream 5.0 Pro 封面预计计费 ${values.images} 张，${values.imageSize.toUpperCase()} 档，每次 ${values.references} 张参考图。`);
+    }
+    if (values.jobs > 0) {
+      const selection = get("videoTier").selectedOptions[0].textContent;
+      const input = bySecond ? "纯文字生成" : get("videoInput").selectedOptions[0].textContent;
+      let usage = `${values.tokens} 个计费 token`;
+      if (bySecond) usage = museVideo ? `请求 ${values.seconds} 秒` : `输出 ${values.seconds} 秒`;
+      if (byDuration) usage = `${basis.value}p、16:9 或 9:16、24 帧/秒、输出 ${values.seconds} 秒，预计 ${values.tokens.toLocaleString("zh-CN", {maximumFractionDigits: 1})} token`;
+      lines.push(`视频选 ${selection}，${input}。预计计费 ${values.jobs} 次，每次平均 ${usage}，预计采用 ${values.accepted} 个镜头。`);
+    }
+    lines.push(`按 ${priceBasis}估算，合计 ${money.format(result.total)} 额度。`);
+    get("enquiryText").textContent = lines.join("\n");
+    get("enquiryEmail").href = "mailto:2581198389@qq.com?subject=" + encodeURIComponent("短剧制作团队咨询模型用量与预算") + "&body=" + encodeURIComponent(lines.join("\r\n"));
+  }
+  get("inputs").addEventListener("input", (event) => {
+    if ((event.target.id === "videoTier" || event.target.id === "videoInput") &&
+        Object.hasOwn(seedancePrices, get("videoTier").value)) {
+      get("tokens").value = "";
+    }
+    refresh();
+  });
+  get("print").addEventListener("click", () => window.print());
+  function showLinkedSetup() {
+    if (["#toonflow-seedance", "#h3-postman", "#seedance-postman"].includes(location.hash)) {
+      get(location.hash.slice(1)).open = true;
+    }
+  }
+  window.addEventListener("hashchange", showLinkedSetup);
+  showLinkedSetup();
+  const example = new URLSearchParams(location.search).get("example") || (location.pathname.endsWith("/seedance-4k.html") ? "seedance-4k" : null);
+  if (example === "muse-shots" || (!example && location.protocol === "file:")) {
+    get("videoTier").value = "muse_video";
+    get("imageSize").value = "muse";
+    get("images").value = "12";
+    get("jobs").value = "15";
+    get("seconds").value = "4";
+    get("accepted").value = "12";
+  } else if (example === "h3-100-shots") {
+    get("videoTier").value = "h3_768";
+    get("images").value = "0";
+  } else if (example === "h3z-15-shots") {
+    get("videoTier").value = "h3z_720";
+    get("images").value = "0";
+    get("seconds").value = "5";
+    get("jobs").value = "15";
+    get("accepted").value = "12";
+  } else if (example === "seedance-4k") {
+    get("videoTier").value = "standard4k";
+    get("images").value = "0";
+    get("jobs").value = get("accepted").value = "1";
+  } else if (example === "seedance-trial") {
+    get("videoTier").value = "standard";
+    get("usageBasis").value = "480";
+    get("seconds").value = "5";
+    get("images").value = "0";
+    get("jobs").value = "1";
+    get("accepted").value = "1";
+  }
+  refresh();
+</script>
+</body>
+</html>

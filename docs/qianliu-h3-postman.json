@@ -1,0 +1,45 @@
+{
+  "info": {
+    "name": "千流 API · MiniMax-H3 文生视频",
+    "description": "用 Postman 桌面版手动提交一个纯文字镜头，然后按同一任务编号查询。先在千流控制台创建 Hailuo-2 分组令牌，将其存入 Postman Local Vault，名称填 `qianliu-hailuo-key`，Allowed domains 填 `www.plusapi.cn`。\n\n样例为 5 秒、768P、无参考素材。按 2026 年 11 月 25 日公示的 0.078 美元/输出秒，5 秒预计 0.39 美元。提交新任务按调用计费，实际金额在千流用量记录核对。\n\n[千流当前分组价格](https://www.plusapi.cn/pricing?keyword=MiniMax-H3) · [MiniMax V2 创建](https://platform.minimax.cn/docs/api-reference/video-generation-v2-create) · [MiniMax V2 查询](https://platform.minimax.cn/docs/api-reference/video-generation-v2-query)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{vault:qianliu-hailuo-key}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "创建一个 5 秒镜头（按量计费）",
+      "request": {
+        "method": "POST",
+        "url": "https://www.plusapi.cn/minimax/v2/video_generation",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"MiniMax-H3\",\n  \"content\": [{\"type\": \"text\", \"text\": \"竖屏固定镜头，雨后的石桥上，一把黄色雨伞缓慢走出画面。\"}],\n  \"resolution\": \"768P\",\n  \"duration\": 5,\n  \"ratio\": \"9:16\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "需要生成样片时点击一次 Send。收到回执后复制 task_id 的完整字符串。若提交后断网或超时，先查看千流任务和用量记录，再决定是否创建新任务。"
+      }
+    },
+    {
+      "name": "按已有 task_id 查询并核对输出秒数",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://www.plusapi.cn/minimax/v2/query/video_generation/:task_id",
+          "protocol": "https",
+          "host": ["www", "plusapi", "cn"],
+          "path": ["minimax", "v2", "query", "video_generation", ":task_id"],
+          "variable": [
+            { "key": "task_id", "value": "", "description": "在本请求的 Params → Path Variables 中填入创建回执的 task_id。" }
+          ]
+        },
+        "description": "用创建任务时的同一令牌查询。在 Params → Path Variables 填入自己的任务编号，点击 Send。先核对 task.id 和 task.status。成功（succeeded）后，视频地址在 task.content.url。若回执包含 task.usage.output_seconds，可用实际输出秒数与千流账单核对。处理中时稍后再次发送本查询。"
+      }
+    }
+  ]
+}
