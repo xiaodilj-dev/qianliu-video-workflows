@@ -332,7 +332,7 @@
   showLinkedSetup();
   const query = new URLSearchParams(location.search);
 // An internal visit must not replace the acquisition channel already recorded by the gateway.
-const keepSource = query.has("entry") || query.has("channel") ||
+const keepSource = query.has("entry") || query.has("channel") || (!document.referrer && !query.has("example")) ||
   (document.referrer && new URL(document.referrer).origin === "https://www.plusapi.cn");
 if (keepSource) {
   for (const link of document.querySelectorAll('a[href^="?example="]')) {
