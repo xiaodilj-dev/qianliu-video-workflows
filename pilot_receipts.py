@@ -39,8 +39,8 @@ def measure(rows):
     fields = {"attempt", "route", "status", "sent_at", "observed_at", "accepted", "debited", "refunded"}
     for i, row in enumerate(rows, 1):
         try:
-            if not isinstance(row, dict) or set(row) != fields:
-                raise ValueError("use exactly the eight example fields")
+            if not isinstance(row, dict) or not fields <= row.keys() <= fields | {"failed_at", "full_refund_posted_at"}:
+                raise ValueError("use the eight receipt fields and only the documented optional refund timestamps")
             key, route = label(row["attempt"]), label(row["route"])
             if key in seen:
                 raise ValueError("duplicate attempt alias; update the original row for later polls or refunds")
@@ -56,7 +56,14 @@ def measure(rows):
             debit, refund = amount(row["debited"]), amount(row["refunded"])
             if refund is not None and debit is not None and refund > debit:
                 raise ValueError("refund exceeds this attempt's debit; verify the matching ledger entries")
-            groups[route].append((status, accepted, start, end, debit, refund))
+            failure, posted = (timestamp(row[k]) if row.get(k) is not None else None
+                               for k in ("failed_at", "full_refund_posted_at"))
+            if failure is not None and (status != "failed" or not start <= failure <= end):
+                raise ValueError("failed_at must be the recorded terminal failure between submission and observation")
+            if posted is not None and (status != "failed" or not debit or refund != debit or posted < start):
+                raise ValueError("full_refund_posted_at requires a failed job and a matched full positive refund after submission")
+            delay = (posted-failure).total_seconds() if posted is not None and failure is not None else None
+            groups[route].append((status, accepted, start, end, debit, refund, delay))
         except (ValueError, TypeError, OverflowError) as e:
             raise ValueError(f"row {i}: {e}") from None
 
@@ -64,7 +71,7 @@ def measure(rows):
         ok = sum(r[0] == "ok" for r in group)
         failed = sum(r[0] == "failed" for r in group)
         times = sorted((r[3] - r[2]).total_seconds() for r in group if r[0] == "ok")
-        events = sorted((t, delta) for _, _, start, end, _, _ in group if start < end
+        events = sorted((t, delta) for _, _, start, end, *_ in group if start < end
                         for t, delta in ((start, 1), (end, -1)))
         active = peak = 0
         for _, delta in events:
@@ -89,13 +96,20 @@ def measure(rows):
                 r[1] is not None for r in group if r[0] == "ok")
             unit_cost = format((net / accepted).quantize(Decimal("0.000000000001"),
                                rounding=ROUND_HALF_UP), "f") if per_route and accepted and complete else None
+        full_refunds = [r for r in failed_rows if amount_status(r) == "full"]
+        delays = sorted(r[6] for r in full_refunds if r[6] is not None and r[6] >= 0)
+        def rank(values, fraction):
+            return values[math.ceil(fraction*len(values))-1] if values else None
         report = {
             "attempts": len(group), "ok": ok, "failed": failed, "pending": len(group) - ok - failed,
             "terminal_success_pct": round(100*ok/(ok+failed), 2) if ok+failed else None,
             "accepted": accepted, "rejected": sum(r[1] is False for r in group),
             "unreviewed_ok": sum(r[0] == "ok" and r[1] is None for r in group),
-            "ok_latency_seconds_p50": times[math.ceil(.5*len(times))-1] if times else None,
-            "ok_latency_seconds_p95": times[math.ceil(.95*len(times))-1] if times else None,
+            "ok_latency_seconds_p50": rank(times, .5), "ok_latency_seconds_p95": rank(times, .95),
+            "failed_full_refund_timing": {
+                "measured": len(delays), "missing_timestamp": sum(r[6] is None for r in full_refunds),
+                "posted_before_failure": sum(r[6] is not None and r[6] < 0 for r in full_refunds),
+                "seconds_p50": rank(delays, .5), "seconds_p95": rank(delays, .95)},
             "observed_peak_in_flight": peak,
             "failed_refunds": {k: sum(amount_status(r) == k for r in failed_rows)
                                for k in ("full","partial","unrefunded","no_debit","unknown")},
