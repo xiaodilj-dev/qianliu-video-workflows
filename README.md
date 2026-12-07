@@ -8,10 +8,10 @@
 | --- | --- |
 | 在 Zotero 给后期团队翻译英文剪辑单 | 下载[单页 PDF](./north-pier-edit-notes.pdf)，用三个时间码、48 帧特写和叠化指令核对译文，再按[试译指南](https://www.plusapi.cn/news/focus/327)查这一页的实际扣费。 |
 | 用同一张图验收 Veo 3.1 Fast 的动作和声音 | 在 Postman 里导入[单镜头集合](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json)，把[示例首帧](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png)选为第二条请求的 `input_reference`。画面应只有一次落球，听敲击声是否和触点同步。[八秒试拍与费用](https://www.plusapi.cn/news/focus/305) |
-| 在 Toonflow 2.0.11 让分镜图动起来 | 下载 [Seedance 2.5 适配文件 1.2.0](https://github.com/xiaodilj-dev/qianliu-video-workflows/releases/download/toonflow-v1.2.0/qianliuSeedance.ts)，在媒体模型设置里导入。接一张图指定首帧，接两张图指定首尾帧。Flash 最高 720p，1080p 选标准版。[安装与升级](https://github.com/HBAI-Ltd/Toonflow-app/discussions/425) |
-| 在 ComfyUI 试一条文字分镜 | 下载[示例工作流](https://github.com/xiaodilj-dev/qianliu-video-workflows/blob/a367a138d1baaafcea43ceb3f8e55203696e3aa8/comfyui/seedance-first-shot.json)，依照[节点安装说明](https://github.com/Comfy-Org/ComfyUI/discussions/18017)配置依赖，在自己的环境中运行。保存任务回执再查询进度。 |
+| 核对 Toonflow 或 ComfyUI 的 Seedance 旧任务 | 请保留原任务编号，通过[历史任务与账单说明](https://www.plusapi.cn/news/focus/229)核对。千流暂停该线路的新试拍和充值引导。新项目请参阅[火山方舟视频生成文档](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh)。 |
+| 给一批 H3 镜头报价 | [打开 100 个五秒镜头的预算算例](https://xiaodilj-dev.github.io/qianliu-video-workflows/?example=h3-100-shots)，修改生成次数与采用数即可查看单个采用镜头的成本。试算无需注册或密钥。 |
 | 用 AI Story 试画一格文字分镜 | [配置 Seedream 5.5 并核对单张费用](#ai-story-试一张分镜)。用同一张底图确定构图，再决定是否生成整批。 |
-| 在 n8n 给 MiniMax H3 镜头做预算 | [下载预算工作流](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/shot-budget.json)。本机试算可直接运行，下面有预算超额与实际扣费的核对示例。也可[下载离线预算包](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/31b492b25427dddbcfc6a3b99386fb6b9a938da2/short-drama-budget-2026-11-29.zip)，解压后在浏览器打开 `index.html`，填写镜头数、重拍次数和每条秒数。 |
+| 在 n8n 给 MiniMax H3 镜头做预算 | [下载预算工作流](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/main/shot-budget.json)。本机试算可直接运行，下面有预算超额与实际扣费的核对示例。也可[下载离线预算包](https://xiaodilj-dev.github.io/qianliu-video-workflows/short-drama-budget-20261207.zip)，解压后在浏览器打开 `index.html`，填写镜头数、重拍次数和每条秒数。 |
 | 已经试过两条线路，准备选一家做下一批 | [下载视频试片对账表（Excel）](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/6dcfbb3a87c44c9e982aaaabe3bd04c67813f955/shot-trial-comparison.xlsx)。填入各自的净扣费、生成秒数和最终采用秒数，就能算出每秒成片成本。表里是虚构样例，可在本机替换。 |
 | 在 Photoshop 改一张方形分镜的背景 | [复制 WebHelper 的 Seedream 5.5 配置](#photoshop-方形选区改图)，选区作为单张参考图提交，出图后与原稿比较。 |
 | 先看美术软件能否接收分层 PSD | [下载三层 PSD 校验包和离线转换脚本](https://github.com/xiaodilj-dev/qianliu-video-workflows/raw/a79fd85b2a962a32dda443f37334304a84397d64/qianliu-layer-check-v2.zip)，解压打开 `layer-check.psd`。也可按包内说明，从同一份清单和三张 PNG 重新导出 PSD。隐藏标题、移动标靶，与包内参考图对照。只读旧式名称的合成工具可用 Layer 01、02、03 分别定位底图、标靶和标题。图形为程序绘制的测试素材。要用自己的海报试拆并核对费用，见[单张试用指南](https://www.plusapi.cn/news/focus/262)。 |
@@ -20,7 +20,7 @@
 
 **Try one Veo shot.** In Postman, import the [collection JSON](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json) and save your own Discounted-Gemini-2 token in the local Vault as `qianliu-veo-key`. Attach the [sample PNG](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png) to request 2. Sending that request starts a paid eight-second Fast render (0.1075 USD in account credits at the November 29 rate). Use request 3 with the returned ID to check the same shot.
 
-For Seedance 2.5, choose the Toonflow provider for storyboard images or the ComfyUI workflow for a text prompt. Both need a funded Qianliu account for a live render. The n8n budget example below runs offline.
+The Seedance examples are retained for existing job and billing records. Qianliu has paused new pilots for that route. For new Seedance projects, use the [official Volcengine guide](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh). The H3 budget works offline.
 
 ## AI Story 试一张分镜
 
@@ -122,7 +122,7 @@ For Seedance 2.5, choose the Toonflow provider for storyboard images or the Comf
 
 适用范围是 MiniMax-H3 的纯文生视频，每条 4–15 秒。示例采用 2026 年 11 月 26 日千流 Hailuo-2 分组公示的每秒价，768P 为 0.0780 美元，2K 为 0.1268 美元。估算按输入的秒数计算。请在出预算前更新单价，成片后按实际输出时长和账单核对。带参考素材的额外计费另算。[分组公开价目](https://www.plusapi.cn/pricing?keyword=MiniMax-H3)
 
-由千流 API 运营方维护。文件已在 n8n 2.49.7 的独立本地实例导入并运行，核对了预算内、超额、重复镜号与重复执行。需要试拍时，可另行使用自己的千流令牌创建一条付费任务，再按同一任务编号查询结果。[单镜头试拍说明](https://qianliu-api-tools.deed.page/#h3-postman)
+由千流 API 运营方维护。文件已在 n8n 2.49.7 的独立本地实例导入并运行，核对了预算内、超额、重复镜号与重复执行。需要试拍时，可另行使用自己的千流令牌创建一条付费任务，再按同一任务编号查询结果。[单镜头试拍说明](https://xiaodilj-dev.github.io/qianliu-video-workflows/#h3-postman)
 
 
 ## Run the shot estimate in n8n
