@@ -110,7 +110,7 @@
       <p id="error" class="error" role="status"></p>
       <button id="print" type="button">打印预算</button>
       <p class="note" id="priceNote">美元预算按 2026 年 11 月 25 日的千流分组价格估算。实际扣费可在控制台按任务核对。</p>
-      <p><a id="selectedPrice" href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查所选模型现价</a> <span id="signup" hidden>· <a href="https://www.plusapi.cn/register?channel=c_bqt3oikk">注册千流账号</a></span></p>
+      <p><a id="selectedPrice" href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查所选模型现价</a> <span id="signup" hidden>· <a data-tool-signup href="https://www.plusapi.cn/register">注册千流账号</a></span></p>
       <p id="h3Trial" hidden><a href="#h3-postman">用一个 H3 样片核对预算</a></p>
       <p id="museTrial" hidden><a href="https://www.plusapi.cn/news/focus/458">用 Muse 试做一张图或一个竖屏镜头</a><span id="museLocalViewer" hidden> · <a href="muse-image-receipt.html">离线查看出图回执</a></span></p>
       <p id="seedanceTrial" hidden>本档仅供核对历史费用。千流未取得可核验的 Seedance 转售授权，已暂停新试单。<a href="https://www.plusapi.cn/news/focus/238">已有任务如何核账</a> · <a href="https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh">火山方舟官方接入</a></p>
@@ -141,13 +141,13 @@
       <li>点击「获取模型列表」，确认列表中含有 <code>gemini-4-hydrogen</code>，再点「添加供应商」。如果列表里找不到这个模型，先核对令牌分组。首次试用可在文字分镜任务中选它跑一小段剧本，再到千流控制台核对扣费。</li>
     </ol>
     <p>比较两条线路时，可用同一段剧本和相同的输出要求，分开记录每组的请求次数、完整返回次数、等待时间和实际扣费。需要整季排期时，再按团队可接受的失败次数和交付时限选组。</p>
-    <p><a href="https://www.plusapi.cn/register?channel=c_bqt3oikk">注册千流账号</a> · <a href="https://github.com/HBAI-Ltd/Toonflow-app">Toonflow 项目</a></p>
+    <p><a data-tool-signup href="https://www.plusapi.cn/register">注册千流账号</a> · <a href="https://github.com/HBAI-Ltd/Toonflow-app">Toonflow 项目</a></p>
   </details>
   <details id="seedance-postman"><summary>Postman 旧示例与任务编号</summary><p>请保留原任务编号、提交时间及实际扣费。超时后先查原任务，避免重复扣费。<a href="https://www.plusapi.cn/news/focus/238">查看已有任务的核对说明</a>。</p></details>
   <details id="h3-postman">
     <summary>在 Postman 中试一个 MiniMax-H3 镜头</summary>
     <p>样例使用文字提示生成 5 秒、768P 的竖屏视频。按 Hailuo-2 分组表价，输出 5 秒的调用费预计为 0.39 美元，可从账户余额扣除。首次充值时，自定义充值框目前从 1 美元额度起填，付款前请核对所选方式显示的应付金额。</p>
-    <p><a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 Hailuo-2 分组现价</a> · <a href="https://www.plusapi.cn/register?channel=c_bqt3oikk">注册千流账号</a></p>
+    <p><a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 Hailuo-2 分组现价</a> · <a data-tool-signup href="https://www.plusapi.cn/register">注册千流账号</a></p>
     <ol>
       <li>将<a href="qianliu-h3-postman.json" download="qianliu-h3-postman.json">这两个请求导入 Postman 桌面版</a>。在千流控制台创建 <code>Hailuo-2</code> 分组令牌，在 Postman Local Vault 中命名为 <code>qianliu-hailuo-key</code>，允许域名填 <code>www.plusapi.cn</code>。</li>
       <li>准备生成时手动发送一次「创建一个 5 秒镜头」，这一步会发起付费请求。保存返回的 <code>task_id</code>。如果提交后断网，先检查千流任务记录，以免重复创建。</li>
@@ -330,7 +330,18 @@
   }
   window.addEventListener("hashchange", showLinkedSetup);
   showLinkedSetup();
-  const example = new URLSearchParams(location.search).get("example") || (location.pathname.endsWith("/seedance-4k.html") ? "seedance-4k" : null);
+  const query = new URLSearchParams(location.search);
+// An internal visit must not replace the acquisition channel already recorded by the gateway.
+const keepSource = query.has("entry") || query.has("channel") ||
+  (document.referrer && new URL(document.referrer).origin === "https://www.plusapi.cn");
+if (keepSource) {
+  for (const link of document.querySelectorAll('a[href^="?example="]')) {
+    link.setAttribute("href", link.getAttribute("href") + "&entry=site");
+  }
+} else if (location.protocol === "https:") {
+  for (const link of document.querySelectorAll("[data-tool-signup]")) link.search = "?channel=c_bqt3oikk";
+}
+const example = query.get("example") || (location.pathname.endsWith("/seedance-4k.html") ? "seedance-4k" : null);
   if (example === "muse-shots" || (!example && location.protocol === "file:")) {
     get("videoTier").value = "muse_video";
     get("imageSize").value = "muse";
