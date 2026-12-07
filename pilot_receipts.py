@@ -6,13 +6,13 @@ import re
 import sys
 from collections import defaultdict
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, localcontext, ROUND_HALF_UP
 from pathlib import Path
 
 
 def timestamp(value):
     if not isinstance(value, str) or not re.fullmatch(
-        r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)", value
+        r"[0-9]{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", value, re.ASCII
     ):
         raise ValueError("use an ISO timestamp with a time-zone offset")
     return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
@@ -60,7 +60,7 @@ def measure(rows):
         except (ValueError, TypeError, OverflowError) as e:
             raise ValueError(f"row {i}: {e}") from None
 
-    def one(group):
+    def one(group, per_route=False):
         ok = sum(r[0] == "ok" for r in group)
         failed = sum(r[0] == "failed" for r in group)
         times = sorted((r[3] - r[2]).total_seconds() for r in group if r[0] == "ok")
@@ -80,11 +80,19 @@ def measure(rows):
             return "partial" if r[5] else "unrefunded"
         paired = [r for r in group if r[4] is not None and r[5] is not None]
         failed_rows = [r for r in group if r[0] == "failed"]
-        net = sum((r[4] - r[5] for r in paired), Decimal(0))
-        return {
+        accepted = sum(r[1] is True for r in group)
+        with localcontext() as ctx:
+            # 50,000 amounts of up to 12 integer and 12 fractional digits.
+            ctx.prec = 40
+            net = sum((r[4] - r[5] for r in paired), Decimal(0))
+            complete = len(paired) == len(group) == ok + failed and all(
+                r[1] is not None for r in group if r[0] == "ok")
+            unit_cost = format((net / accepted).quantize(Decimal("0.000000000001"),
+                               rounding=ROUND_HALF_UP), "f") if per_route and accepted and complete else None
+        report = {
             "attempts": len(group), "ok": ok, "failed": failed, "pending": len(group) - ok - failed,
             "terminal_success_pct": round(100*ok/(ok+failed), 2) if ok+failed else None,
-            "accepted": sum(r[1] is True for r in group), "rejected": sum(r[1] is False for r in group),
+            "accepted": accepted, "rejected": sum(r[1] is False for r in group),
             "unreviewed_ok": sum(r[0] == "ok" and r[1] is None for r in group),
             "ok_latency_seconds_p50": times[math.ceil(.5*len(times))-1] if times else None,
             "ok_latency_seconds_p95": times[math.ceil(.95*len(times))-1] if times else None,
@@ -94,8 +102,18 @@ def measure(rows):
             "paired_billing_rows": len(paired), "unknown_billing_rows": len(group)-len(paired),
             "known_net_account_credits": format(net, "f") if paired else None,
         }
+        if per_route:
+            report["net_credits_per_accepted_result"] = unit_cost
+        return report
     return {"all_routes": one([r for group in groups.values() for r in group]),
-            "routes": {k: one(v) for k,v in sorted(groups.items())}}
+            "routes": {k: one(v, True) for k,v in sorted(groups.items())}}
+
+
+def unique_fields(pairs):
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise ValueError("duplicate JSON field; keep one verified value per field")
+    return row
 
 
 def main():
@@ -105,7 +123,7 @@ def main():
     try:
         if args.file.stat().st_size > 16 * 1024 * 1024:
             raise ValueError("input is larger than 16 MiB")
-        rows = json.loads(args.file.read_text(encoding="utf-8-sig"))
+        rows = json.loads(args.file.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
         report = measure(rows)
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(2, f"Input error: {exc}\n")
