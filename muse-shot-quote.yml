@@ -1,0 +1,187 @@
+app:
+  name: Muse shot budget / 分镜预算
+  description: Estimate a batch using Qianliu public prices. No token and no video job. 只按公开价估算，不创建视频任务。
+  icon: 🎬
+  icon_background: '#DDF5E9'
+  mode: workflow
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: xiaodilj-dev/qianliu_shot_check:0.0.2@b2f32d9bad97d644ddba5637412ba20ef42aac3defbe19eeb1c4f83b7af0585b
+kind: app
+version: 0.3.1
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      enabled: false
+  graph:
+    edges:
+    - id: 1700000000001-source-1700000000002-target
+      type: custom
+      source: '1700000000001'
+      sourceHandle: source
+      target: '1700000000002'
+      targetHandle: target
+      data:
+        sourceType: start
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+    - id: 1700000000002-source-1700000000003-target
+      type: custom
+      source: '1700000000002'
+      sourceHandle: source
+      target: '1700000000003'
+      targetHandle: target
+      data:
+        sourceType: tool
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+    nodes:
+    - id: '1700000000001'
+      type: custom
+      width: 244
+      position:
+        x: 60
+        y: 140
+      positionAbsolute:
+        x: 60
+        y: 140
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: start
+        title: Shot plan / 分镜计划
+        variables:
+        - variable: seconds
+          label: Seconds per request / 每次请求秒数 (4–30)
+          type: number
+          required: true
+          default: 4
+          options: []
+        - variable: attempts
+          label: Planned submissions / 含重拍的总次数
+          type: number
+          required: true
+          default: 5
+          options: []
+        - variable: accepted
+          label: Shots kept / 预计采用镜头数
+          type: number
+          required: true
+          default: 4
+          options: []
+    - id: '1700000000002'
+      type: custom
+      width: 244
+      position:
+        x: 380
+        y: 140
+      positionAbsolute:
+        x: 380
+        y: 140
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: tool
+        title: Live estimate / 查询公开价
+        provider_type: builtin
+        provider_id: xiaodilj-dev/qianliu_shot_check/qianliu_shot_check
+        provider_name: xiaodilj-dev/qianliu_shot_check/qianliu_shot_check
+        plugin_id: xiaodilj-dev/qianliu_shot_check
+        plugin_unique_identifier: xiaodilj-dev/qianliu_shot_check:0.0.2@b2f32d9bad97d644ddba5637412ba20ef42aac3defbe19eeb1c4f83b7af0585b
+        tool_name: estimate_shot_budget
+        tool_label: Estimate shot costs
+        tool_description: Read the public price and estimate credits per usable shot. Never creates a job.
+        tool_node_version: '2'
+        is_team_authorization: true
+        tool_configurations: {}
+        paramSchemas:
+        - name: seconds
+          type: number
+          form: llm
+          label:
+            en_US: Requested seconds
+            zh_Hans: 请求秒数
+          human_description:
+            en_US: Whole seconds from 4 to 30. The public rate applies to the requested duration.
+            zh_Hans: 4 至 30 的整数。按请求时长估价。
+          llm_description: Whole seconds from 4 to 30. The public rate applies to the requested duration.
+          required: true
+          default: 4
+          min: 4
+          max: 30
+          precision: 0
+        - name: attempts
+          type: number
+          form: llm
+          label:
+            en_US: Planned submissions
+            zh_Hans: 计划提交次数
+          human_description:
+            en_US: Include expected retakes.
+            zh_Hans: 包括预计的重拍次数。
+          llm_description: Include expected retakes.
+          default: 1
+          min: 1
+          max: 100000
+          precision: 0
+        - name: accepted
+          type: number
+          form: llm
+          label:
+            en_US: Expected accepted shots
+            zh_Hans: 预计采用镜头数
+          human_description:
+            en_US: At most the number of submissions.
+            zh_Hans: 不能超过计划提交次数。
+          llm_description: At most the number of submissions.
+          default: 1
+          min: 1
+          max: 100000
+          precision: 0
+        tool_parameters:
+          seconds:
+            type: variable
+            value:
+            - '1700000000001'
+            - seconds
+          attempts:
+            type: variable
+            value:
+            - '1700000000001'
+            - attempts
+          accepted:
+            type: variable
+            value:
+            - '1700000000001'
+            - accepted
+    - id: '1700000000003'
+      type: custom
+      width: 244
+      position:
+        x: 700
+        y: 140
+      positionAbsolute:
+        x: 700
+        y: 140
+      sourcePosition: right
+      targetPosition: left
+      data:
+        type: end
+        title: Quote / 预算结果
+        outputs:
+        - variable: quote
+          value_type: array[object]
+          value_selector:
+          - '1700000000002'
+          - json
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.8
