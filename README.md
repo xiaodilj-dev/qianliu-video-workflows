@@ -1,6 +1,6 @@
 # 短剧分镜预算与单镜头试拍
 
-在 Dify 里估算短剧镜头预算，可从应用市场安装 [Shot Budget & Receipts](https://marketplace.dify.ai/plugin/xiaodilj-dev/qianliu_shot_check)。离线估算无需密钥。想试拍时，先看 [Muse 竖屏样片、账单和操作步骤](https://www.plusapi.cn/news/focus/458)，再决定是否提交一条付费请求。
+在 Dify 里估算短剧镜头预算，可从应用市场安装 [Shot Budget & Receipts](https://marketplace.dify.ai/plugin/xiaodilj-dev/qianliu_shot_check)。[下载分镜预算工作流（YAML）](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/15833c95f5b7eb4758c0c36da56597a5a5556b99/muse-shot-quote.yml)，在 Dify 工作室导入后点「试运行」。估价需联网读取千流公开单价，无需密钥，也不会创建收费任务。想试拍时，先看 [Muse 竖屏样片、账单和操作步骤](https://www.plusapi.cn/news/focus/458)，再决定是否提交一条付费请求。
 
 手里已有分镜图、正在挑选视频模型，或只想先算重拍预算，可以从制作环节选一个入口。
 
