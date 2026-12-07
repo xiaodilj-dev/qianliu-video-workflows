@@ -48,6 +48,12 @@ def place_bitmap(item, image, canvas):
     # 两种实际表示都保留原始像素：右下边界，或右下最后一个像素。
     if width < 0 or height < 0:
         raise ValueError(f"图层边界颠倒：{coordinates}")
+    if image.size == canvas and image.size != (width, height):
+        occupied = image.getchannel("A").getbbox()
+        if (occupied and occupied[:2] == (left, top)
+                and occupied[2] in (right, right + 1) and occupied[3] in (bottom, bottom + 1)):
+            # A full-canvas PNG may already position the artwork at the declared coordinates.
+            return image.crop(occupied), left, top
     if image.width in (width, width + 1) and image.height in (height, height + 1):
         return image, left, top
     if not (0 < width <= canvas[0] and 0 < height <= canvas[1]):
