@@ -7,6 +7,7 @@
 | 手头的任务 | 文件和用法 |
 | --- | --- |
 | 在 Zotero 给后期团队翻译英文剪辑单 | 下载[单页 PDF](./north-pier-edit-notes.pdf)，用三个时间码、48 帧特写和叠化指令核对译文，再按[试译指南](https://www.plusapi.cn/news/focus/327)查这一页的实际扣费。 |
+| 给剪辑已采用的镜头另配旁白 | [用一条四秒字幕试音，并按同一份稿核对整集配音成本](https://www.plusapi.cn/news/focus/314)。先听人名、数字和尾音。若用 MiniMax Speech 2.8 比价，千流账单取计费字符，Replicate 取输入 token；把弃用与重配的净扣费也摊入最终采用的分钟数。 |
 | 用同一张图验收 Veo 3.1 Fast 的动作和声音 | 在 Postman 里导入[单镜头集合](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json)，把[示例首帧](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png)选为第二条请求的 `input_reference`。画面应只有一次落球，听敲击声是否和触点同步。[八秒试拍与费用](https://www.plusapi.cn/news/focus/305) |
 | 核对 Toonflow 或 ComfyUI 的 Seedance 旧任务 | 请保留原任务编号，通过[历史任务与账单说明](https://www.plusapi.cn/news/focus/229)核对。千流暂停该线路的新试拍和充值引导。新项目请参阅[火山方舟视频生成文档](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh)。 |
 | 给一批 H3 镜头报价 | [打开 100 个五秒镜头的预算算例](https://xiaodilj-dev.github.io/qianliu-video-workflows/?example=h3-100-shots)，修改生成次数与采用数即可查看单个采用镜头的成本。试算无需注册或密钥。 |
