@@ -61,7 +61,7 @@ export default {
   version: "1.0.1",
   readme: "在图片生成节点输入分镜，或连接一张有权使用的图片并描述改动。生成会向千流及上游发送提示词和所连素材，并按实际输入、输出图片计费。竖屏为 1080×1920，横屏为 1920×1080，方图为 2048×2048。成功后可将结果接到视频节点作首帧，运行视频节点另行计费。现价 https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028",
   rules: [{
-    type: "input", field: "apiKey", title: "doubao-image-2 API Key", value: "",
+    type: "input", field: "apiKey", title: "Volcengine-image-2 API Key", value: "",
     props: { type: "password", showPassword: true, autocomplete: "off" },
   }],
   models: [{
@@ -70,7 +70,7 @@ export default {
   }],
   async generateImage(this: Context, request: ImageRequest) {
     const key = this.config.apiKey?.trim();
-    if (!key) throw new Error("请先填写千流 doubao-image-2 分组令牌。");
+    if (!key) throw new Error("请先填写千流 Volcengine-image-2 分组令牌。");
     const prompt = request.prompt?.trim();
     if (request.model !== "doubao-seedream-5-5-261028" || !prompt) throw new Error("请选择 Seedream 5.5 并填写分镜或修改说明。");
     const ratio = request.ratio ?? "16:9";

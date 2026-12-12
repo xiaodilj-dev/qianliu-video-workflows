@@ -72,11 +72,11 @@ def main():
         return
     with args.source.open("rb") as source:
         kind = image_type(source.read(8))
-    print("模型 {}，doubao-image-2 分组，1 张输入，2K，最多 3 张输出（含底图）。".format(MODEL))
+    print("模型 {}，Volcengine-image-2 分组，1 张输入，2K，最多 3 张输出（含底图）。".format(MODEL))
     if not args.send:
         print("本次只预览，没有发送图片或读取令牌。确认后加 --send --out 新目录名。")
         return
-    key = os.environ.get("QIANLIU_API_KEY") or getpass.getpass("本次使用的千流 doubao-image-2 令牌：")
+    key = os.environ.get("QIANLIU_API_KEY") or getpass.getpass("本次使用的千流 Volcengine-image-2 令牌：")
     if not key.strip():
         raise ValueError("令牌为空。")
     source_data = base64.b64encode(args.source.read_bytes()).decode("ascii")
