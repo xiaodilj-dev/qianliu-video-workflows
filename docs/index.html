@@ -58,7 +58,7 @@
     <h1>短剧生成预算</h1>
     <p>算一批封面和视频要花多少，以及重做后每个采用镜头的平均视频费用。表单在本机计算。</p>
   </header>
-  <p class="note">2026 年 12 月 10 日更新。Seedance 历史价格仍可复算，新接入请通过火山方舟官方渠道办理。</p>
+  <p class="note">2026 年 12 月 12 日更新。Seedance 历史价格仍可复算，新接入请通过火山方舟官方渠道办理。</p>
   <noscript>请启用 JavaScript 使用自动计算，或展开下方的计价依据手工估算。</noscript>
   <div class="workspace">
     <div class="inputs" id="inputs">
@@ -123,9 +123,9 @@
   </div>
   <details>
     <summary>查看计价依据和适用分组</summary>
-    <p>12 月 4 日核对的 Muse Video 分组为 Special-Muse-Video-1，每个请求秒约 0.0382 额度美元。Muse Image 的 Special-Muse-1 分组每次文生图约 0.00574 额度美元。若拍 15 次，每次请求 4 秒，采用其中 12 条，视频共约 2.292 额度美元，每条采用镜头约 0.191。再为每条采用镜头各出一张图，图和视频合计约 2.36088。<a href="?example=muse-shots">试算这组镜头</a> · <a href="https://www.plusapi.cn/pricing?keyword=muse">查看 Muse 现价</a></p>
+    <p>12 月 12 日核对的 Muse Video 分组为 Special-Muse-Video-1，每个请求秒约 0.0353 额度美元。Muse Image 的 Special-Muse-1 分组每次文生图约 0.00529 额度美元。若拍 15 次，每次请求 4 秒，采用其中 12 条，视频共约 2.118 额度美元，每条采用镜头约 0.1765。再为每条采用镜头各出一张图，图和视频合计约 2.18148。<a href="?example=muse-shots">试算这组镜头</a> · <a href="https://www.plusapi.cn/pricing?keyword=muse">查看 Muse 现价</a></p>
     <p>minimax-h3-z 的 Self-Deployed-1 分组按秒计价。11 月 29 日核对的 std 档每秒单价分别为 480p 0.0193 美元、720p 0.0293 美元和 1080p 0.0380 美元。以 720p 为例，15 次各输出 5 秒，预计 2.20 美元额度。若采用 12 个镜头，每个采用镜头约 0.18 美元额度。<a href="?example=h3z-15-shots">试算这组分镜</a>。此处只估纯文字生成；带参考视频或图片时请查对应费用。<a href="https://www.plusapi.cn/pricing?keyword=minimax-h3-z">查看 H3-Z 分组价格</a></p>
-    <p>同一个 MiniMax-H3 模型按令牌分组报价。以 100 次已计费的纯文字生成、每次实际输出 5 秒为例，768P 在 Hailuo-2 共 39 美元，在 Audio&amp;Video-1 共 36.40 美元。若各采用 80 个镜头，平均每个采用镜头分别为 0.4875 和 0.4550 美元。两组的采用率与可用性需独立验收。对比其他模型时请分别填写各自的实际用量和采用数。<a href="?example=h3-100-shots">打开 100 次 H3 任务的算例</a> · <a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 H3 价格表</a></p>
+    <p>同一个 MiniMax-H3 模型按令牌分组报价。以 100 次已计费的纯文字生成、每次实际输出 5 秒为例，768P 在 Hailuo-2 共 36.00 额度美元，在 Audio&amp;Video-1 共 33.60 额度美元。若各采用 80 个镜头，平均每个采用镜头分别为 0.4500 和 0.4200 额度美元。两组的采用率与可用性需独立验收。对比其他模型时请分别填写各自的实际用量和采用数。<a href="?example=h3-100-shots">打开 100 次 H3 任务的算例</a> · <a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 H3 价格表</a></p>
     <p>图片使用 doubao-image-1 分组的 doubao-seedream-5-0-pro-260628。1K 每张 0.04245306 美元，2K 每张 0.08490612 美元。省略尺寸按 2K 计费。从第 2 张参考图起每张另加 0.002830204 美元。</p>
     <p>Seedance 2.5 使用 Seedance-2 分组。每百万计费 token 的美元单价依次列出无参考视频和有参考视频两档。Flash（doubao-seedance-2-5-flash-261115）为 7.735 和 4.752。标准版（doubao-seedance-2-5-260628）480p / 720p 为 11.824 和 7.072，1080p 为 12.929 和 7.735。12 月 7 日核对的标准版 4K 两档分别为 5.194 和 3.205 额度美元。不同分辨率的计费 token 数会变化，请分别填入同规格回执。更换视频输入方式时，请同时更新该档任务的平均计费用量。不同档位的批次应分别估算后相加。</p>
     <p>Seedance 视频费用 = 计费任务数 × 每任务平均计费 token × 所选单价 ÷ 1,000,000。H3 文生视频费用 = 计费任务数 × 平均输出秒数 × 对应分辨率的每秒单价。每个采用镜头的视频费用 = 视频费用 ÷ 采用镜头数。采用数为 0 时，仍显示批次费用。工具用未舍入金额汇总，再显示预算。MiniMax-H3 标准版、Muse 和 Seedance 4K 的预算最多显示五位小数。</p>
@@ -146,7 +146,7 @@
   <details id="seedance-postman"><summary>Postman 旧示例与任务编号</summary><p>请保留原任务编号、提交时间及实际扣费。超时后先查原任务，避免重复扣费。<a href="https://www.plusapi.cn/news/focus/238">查看已有任务的核对说明</a>。</p></details>
   <details id="h3-postman">
     <summary>在 Postman 中用 Hailuo-2 试一个 MiniMax-H3 镜头</summary>
-    <p>样例使用文字提示生成 5 秒、768P 的竖屏视频。按 Hailuo-2 分组表价，输出 5 秒的调用费预计为 0.39 美元，可从账户余额扣除。首次充值时，自定义充值框目前从 1 美元额度起填，付款前请核对所选方式显示的应付金额。</p>
+    <p>样例使用文字提示生成 5 秒、768P 的竖屏视频。按 Hailuo-2 分组表价，输出 5 秒的调用费预计为 0.36 额度美元，可从账户余额扣除。首次充值时，自定义充值框目前从 1 美元额度起填，付款前请核对所选方式显示的应付金额。</p>
     <p><a href="https://www.plusapi.cn/pricing?keyword=MiniMax-H3">查看 Hailuo-2 分组现价</a> · <a data-tool-signup href="https://www.plusapi.cn/register">注册千流账号</a></p>
     <ol>
       <li>将<a href="qianliu-h3-postman.json" download="qianliu-h3-postman.json">这两个请求导入 Postman 桌面版</a>。在千流控制台创建 <code>Hailuo-2</code> 分组令牌，在 Postman Local Vault 中命名为 <code>qianliu-hailuo-key</code>，允许域名填 <code>www.plusapi.cn</code>。</li>
@@ -172,13 +172,13 @@
     standard1080: { none: 12.929, ref: 7.735 }, standard4k: { none: 5.194, ref: 3.205 }
   };
   const minimaxPricesPerSecond = {
-    h3_768: 0.078, h3_2k: 0.1268, h3_av768: 0.0728, h3_av2k: 0.1183,
+    h3_768: 0.0720, h3_2k: 0.1170, h3_av768: 0.0672, h3_av2k: 0.1092,
     h3z_480: 0.0193, h3z_720: 0.0293, h3z_1080: 0.0380
   };
   const seedancePixels = { 480: 854 * 480, 720: 1280 * 720, 1080: 1920 * 1080 };
   const usd = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", currencyDisplay: "code" });
   const museUsd = new Intl.NumberFormat("zh-CN", { style: "currency", currency: "USD", currencyDisplay: "code", minimumFractionDigits: 2, maximumFractionDigits: 5 });
-  const museVideoPerRequestedSecond = 0.0382, museImagePerRequest = 0.00574;
+  const museVideoPerRequestedSecond = 0.0353, museImagePerRequest = 0.00529;
   const get = (id) => document.getElementById(id);
   const resultFields = ["total", "imagesTotal", "videoTotal", "perAccepted"];
   function calculate(values) {
@@ -204,7 +204,7 @@
     const bySecond = museVideo || Object.hasOwn(minimaxPricesPerSecond, tier);
     get("imageReferenceField").hidden = get("references").disabled = museImage;
     get("imageNote").textContent = museImage
-      ? "按 n=1 的文生图请求次数估算，每次约 0.00574 额度美元。已计费的重做也计入张数。"
+      ? "按 n=1 的文生图请求次数估算，每次约 0.00529 额度美元。已计费的重做也计入张数。"
       : "按每次生成一张图、每次参考图数量相同估算。已产生扣费的重做也计入张数。仅估视频时，张数填 0。";
     const isH3Z = tier.startsWith("h3z_");
     const basis = get("usageBasis");
@@ -276,13 +276,13 @@
         : "2026 年 11 月 29 日核对的 H3-Z 展示单价";
     }
     if (hasMuse) {
-      const dates = ["12 月 4 日核对的 Muse 价卡"];
+      const dates = ["12 月 12 日核对的 Muse 价卡"];
       if (values.images > 0 && !museImage) dates.push("11 月 25 日的 Seedream 单价");
       if (values.jobs > 0 && !museVideo) dates.push(isH3Z ? "11 月 29 日的 H3-Z 单价" : "11 月 25 日的视频单价");
       priceBasis = dates.join("及");
     }
     if ((fourK || tier.startsWith("h3_")) && values.jobs > 0) {
-      priceBasis = (values.images > 0 ? (museImage ? "12 月 4 日的 Muse 封面单价及" : "11 月 25 日的 Seedream 单价及") : "") + (fourK ? "12 月 7 日的 Seedance-2 标准版 4K 单价" : "12 月 10 日的 MiniMax-H3 分组展示单价");
+      priceBasis = (values.images > 0 ? (museImage ? "12 月 12 日的 Muse 封面单价及" : "11 月 25 日的 Seedream 单价及") : "") + (fourK ? "12 月 7 日的 Seedance-2 标准版 4K 单价" : "12 月 12 日的 MiniMax-H3 分组展示单价");
     }
     const money = hasMuse || fourK || tier.startsWith("h3_") ? museUsd : usd;
     get("priceNote").textContent = `额度美元预算按 ${priceBasis}估算。实际扣费可在控制台按任务核对。`;
