@@ -8,7 +8,7 @@
 | --- | --- |
 | 在 Zotero 给后期团队翻译英文剪辑单 | 下载[单页 PDF](./north-pier-edit-notes.pdf)，用三个时间码、48 帧特写和叠化指令核对译文，再按[试译指南](https://www.plusapi.cn/news/focus/327)查这一页的实际扣费。 |
 | 给剪辑已采用的镜头另配旁白 | [用一条四秒字幕试音，并按同一份稿核对整集配音成本](https://www.plusapi.cn/news/focus/314)。先听人名、数字和尾音。若用 MiniMax Speech 2.8 比价，千流账单取计费字符，Replicate 取输入 token；把弃用与重配的净扣费也摊入最终采用的分钟数。 |
-| 用同一张图验收 Veo 3.1 Fast 的动作和声音 | 在 Postman 里导入[单镜头集合](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json)，把[示例首帧](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png)选为第二条请求的 `input_reference`。画面应只有一次落球，听敲击声是否和触点同步。[八秒试拍与费用](https://www.plusapi.cn/news/focus/305) |
+| 查 Veo 3.1 Fast 或标准版的旧任务 | 12 月 12 日在千流模型广场未查到原分组，已暂停新试拍。请勿按旧价充值。已有任务请用原 ID 查询，在[历史样片与账单说明](https://www.plusapi.cn/news/focus/305)核对扣费。旧版集合的第二条请求会创建新任务，请勿发送。 |
 | 核对 Toonflow 或 ComfyUI 的 Seedance 旧任务 | 请保留原任务编号，通过[历史任务与账单说明](https://www.plusapi.cn/news/focus/229)核对。千流暂停该线路的新试拍和充值引导。新项目请参阅[火山方舟视频生成文档](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh)。 |
 | 给一批 H3 镜头报价 | [打开 100 个五秒镜头的预算算例](https://xiaodilj-dev.github.io/qianliu-video-workflows/?example=h3-100-shots)，修改生成次数与采用数即可查看单个采用镜头的成本。试算无需注册或密钥。 |
 | 用 AI Story 试画一格文字分镜 | [配置 Seedream 5.5 并核对单张费用](#ai-story-试一张分镜)。用同一张底图确定构图，再决定是否生成整批。 |
@@ -19,15 +19,15 @@
 
 千流 API 维护这些文件。下载和本地预算试算免费。发送生成请求会使用自己账户的额度，参考图随请求提交。已有实际制作计划的团队可按[模型、分辨率、秒数和预计月用量核价](https://www.plusapi.cn/#team-quote)。
 
-**Try one Veo shot.** In Postman, import the [collection JSON](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/217553d163f351c79241fb3b527291a5f0286255/%E5%8D%83%E6%B5%81%20Veo%203.1%20%E9%A6%96%E5%B8%A7%E8%AF%95%E6%8B%8D.postman_collection.json) and save your own Discounted-Gemini-2 token in the local Vault as `qianliu-veo-key`. Attach the [sample PNG](https://raw.githubusercontent.com/xiaodilj-dev/qianliu-video-workflows/f069d21a245bf35c36fa88f80c615c0cc3f6b787/veo-first-frame-tap.png) to request 2. Sending that request starts a paid eight-second Fast render (0.1075 USD in account credits at the November 29 rate). Use request 3 with the returned ID to check the same shot.
+**Existing Veo 3.1 jobs.** We could not verify the earlier routes in the December 12 catalog. New pilots are on hold. In the old Postman collection, use request 3 with the original job ID to check an existing render. Do not send request 2 or fund a new render using the previous price. [See the historical example](https://www.plusapi.cn/news/focus/305).
 
 The Seedance examples are retained for existing job and billing records. Qianliu has paused new pilots for that route. For new Seedance projects, use the [official Volcengine guide](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh). The H3 budget works offline.
 
 ## AI Story 试一张分镜
 
-1. 在自己管理的 AI Story 实例打开模型配置，选「内置厂商导入 → New API 网关 → 文生图」。API 地址填完整的 `https://www.plusapi.cn/v1/images/generations`，API Key 填自己的 `doubao-image-2` 分组令牌。点击「拉取模型列表」，选 `doubao-seedream-5-5-261028`。
+1. 在自己管理的 AI Story 实例打开模型配置，选「内置厂商导入 → New API 网关 → 文生图」。API 地址填完整的 `https://www.plusapi.cn/v1/images/generations`，API Key 填自己的 `Volcengine-image-2` 分组令牌。点击「拉取模型列表」，选 `doubao-seedream-5-5-261028`。
 2. 先选一格文字分镜，只出一张。例如设为 1080×1920，提示词写「雨后的空站台，远端一盏暖灯，竖版，无文字」，参考图留空。生成会计费。客户端缺省尺寸可能为 1024×1024，提交前核对这次任务的宽高。
-3. 保存返回的底图，在千流使用日志核对型号及扣费。11 月 29 日的公开价下，一张无参考图、实际输出 1080×1920 的分镜预计 **0.0221 美元额度**。12 格分镜各出一张，另重做两张，同规格共计 14 张，预算为 **0.3094 美元额度**。
+3. 保存返回的底图，在千流使用日志核对型号及扣费。按 12 月 12 日的[分组价目](https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028)，一张无参考图、实际输出 1080×1920 的分镜预计 **0.0204 额度美元**。12 格分镜各出一张，另重做两张，同规格共计 14 张，预算为 **0.2856 额度美元**。旧版预算表沿用 11 月的示例价，使用前请换成令牌所在分组的当前单价。
 
 设置和字段已与 [AI Story 厂商配置](https://github.com/xhongc/ai_story/blob/eecfb90b6ed93ace5b1e122c606a2cb45a4e1e16/backend/apps/models/vendor_catalog.py)及[文生图执行器](https://github.com/xhongc/ai_story/blob/eecfb90b6ed93ace5b1e122c606a2cb45a4e1e16/backend/core/ai_client/executors/openai_images_generation_executor.py)核对，尚未在该客户端完成付费实测。[查看当前分组价](https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028) · [单张请求和账单示例](https://www.plusapi.cn/news/focus/262)
 
@@ -35,9 +35,9 @@ The Seedance examples are retained for existing job and billing records. Qianliu
 
 美术已有一张方形分镜，想保留主体、只换背景色时，可以把这块选区作为一张参考图送给 Seedream 5.5。此配置适用于 FromPS / ToPS 的 WebHelper 图生图模式。提交时，选区像素和提示词会发送到千流，再交给上游模型处理。
 
-1. 从 PhotoshopHelper 显示的设置目录打开 `providers.user.json`，将下方整个对象追加到原有 `providers` 数组，保留其他条目。把自己的 `doubao-image-2` 分组令牌设为 Helper 本机环境变量 `QIANLIU_API_KEY`，重启 Helper。模型列表会隐藏缺少令牌的配置。
+1. 从 PhotoshopHelper 显示的设置目录打开 `providers.user.json`，将下方整个对象追加到原有 `providers` 数组，保留其他条目。把自己的 `Volcengine-image-2` 分组令牌设为 Helper 本机环境变量 `QIANLIU_API_KEY`，重启 Helper。模型列表会隐藏缺少令牌的配置。
 2. 用自己有权处理的素材画一个方形选区，发给 WebHelper，选「千流 Seedream 5.5 · 方形选区改图」。数量设为 **1**。试样提示词可写「只把背景改成蓝灰色，保留主体轮廓、朝向和原有文字」。这个配置整块重绘方形选区，输出为 2048×2048。
-3. 检查主体边缘和文字是否保留，再决定是否贴回原稿。11 月 29 日分组价下，一张输入加一张 2048×2048 输出预计用 **0.04754 美元额度**（0.00884 + 0.03870）。点击再次生成或把数量调高会增加生成请求。实际扣费以千流使用日志为准。
+3. 检查主体边缘和文字是否保留，再决定是否贴回原稿。按 12 月 12 日的[分组价目](https://www.plusapi.cn/pricing?keyword=doubao-seedream-5-5-261028)，一张输入加一张 2048×2048 输出预计用 **0.04386 额度美元**（0.00816 + 0.0357）。点击再次生成或把数量调高会增加生成请求。实际扣费以千流使用日志为准。
 
 <details>
 <summary>复制 WebHelper 的供方配置（JSON 对象）</summary>
